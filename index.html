@@ -2811,10 +2811,8 @@ function pushNativeAlarms() {
       if (!at || at <= now + 5000) return;
       list.push({
         id: a.id + '@' + k, at: at, label: alarmLabel(a),
-        prayer: a.prayer || '', level: a.level || 2,
-        challenge: !!a.challenge, gradual: !!a.gradual, vibrate: !!a.vibrate,
-        sound: adhanOn(a.prayer),
-        snd: adhanCfg(a.prayer).snd, pkey: a.prayer || ''
+        level: a.level || 2, challenge: !!a.challenge,
+        gradual: !!a.gradual, vibrate: !!a.vibrate, sound: true
       });
     });
   }
