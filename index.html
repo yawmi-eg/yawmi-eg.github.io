@@ -2806,11 +2806,13 @@ function pushNativeAlarms() {
   for (var i = 0; i < 8; i++) {
     var k = C.addDays(tk(), i);
     alarms().forEach(function (a) {
-      if (!a.on) return;
       var at = alarmTime(a, k);
-      if (!at || at <= now + 5000) return;
+      if (!at) return;
+      var live = !!a.on && at > now + 5000;
+      /* المقفول بيتقرا في القايمة بعلامة on:false وat:0 — عشان الطبقة الأصلية تعرف
+         إن المنبه ده مقفول وتلغي أي جدولة قديمة ليه، مش تسيبه يرن */
       list.push({
-        id: a.id + '@' + k, at: at, label: alarmLabel(a),
+        id: a.id + '@' + k, at: live ? at : 0, on: !!a.on, label: alarmLabel(a),
         level: a.level || 2, challenge: !!a.challenge,
         gradual: !!a.gradual, vibrate: !!a.vibrate, sound: true
       });
@@ -3009,6 +3011,7 @@ function prayerNotifyTick() {
 (function () {
   function once() {
     try { pushPrayerSchedule(); } catch (e) { }
+    try { pushNativeAlarms(); } catch (e) { }
     try { prayerNotifyTick(); } catch (e) { }
   }
   if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(once, 1500);
