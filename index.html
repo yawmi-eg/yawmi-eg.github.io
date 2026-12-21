@@ -1831,6 +1831,7 @@ html,body{overscroll-behavior:none}
     if (!S.days[k]) S.days[k] = { prayers: {}, quran: 0, tasks: [], workout: { on: false, type: '' }, reading: { unit: S.settings.readUnit, amount: 0 }, family: {}, fasting: { fasted: false, type: '' }, adhkar: {} };
     var d = S.days[k];
     if (!d.prayers) d.prayers = {};
+    if (!d.quran) d.quran = 0;
     if (!Array.isArray(d.tasks)) d.tasks = [];
     if (!d.workout) d.workout = { on: false, type: '' };
     if (!d.reading) d.reading = { unit: S.settings.readUnit, amount: 0 };
@@ -1839,11 +1840,11 @@ html,body{overscroll-behavior:none}
     if (!d.family) d.family = {};
     return d;
   }
-  function toast(msg) {
+  function toast(msg, ms) {
     var el = document.getElementById('toast');
     el.textContent = msg; el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 1800);
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2608,6 +2609,47 @@ html,body{overscroll-behavior:none}
     reading: { unit: '', amount: 0 },
     family: {}, fasting: { fasted: false, type: '' }, adhkar: {}
   };
+  // المفاتيح المعروفة جوّه الكائنات اللي شكلها {} في DAY_SHAPE:
+  // prayers أسماء الصلوات الخمس · adhkar الصباح والمساء بس · family أعضاء العيلة المسجّلين.
+  var DAY_KEYS = { prayers: C.PRAYERS, adhkar: ['morning', 'evening'] };
+  // مفتاح زيادة مش معروف: بيتشال مع تحذير — مش بنرفض نسخة المستخدم كلها عشان مفتاح واحد،
+  // وبنسجّل اسمه عشان مفيش شيل في السكوت. لو مش عارفين الأعضاء، family بتتساب زي ما هي.
+  // أسماء الحقول بالعربي — المسار الإنجليزي بيتعرض مقلوب في RTL، وعبده هو اللي بيشوف التحذير.
+  var DAY_FIELD_AR = { prayers: 'الصلوات', quran: 'القرآن', tasks: 'المهام', workout: 'الرياضة', reading: 'القراءة', family: 'العيلة', fasting: 'الصيام', adhkar: 'الأذكار' };
+  function warnText(w) {
+    var f = w.field ? (DAY_FIELD_AR[w.field] || w.field) : 'حقول اليوم';
+    return f + ' «' + w.key + '»' + (w.day ? ' (يوم ' + w.day + ')' : '');
+  }
+  function stripDayExtras(dayObj, backupFamily, where, warnings) {
+    var own = Object.keys(dayObj);
+    for (var n = 0; n < own.length; n++) {
+      if (Object.prototype.hasOwnProperty.call(DAY_SHAPE, own[n])) continue;
+      delete dayObj[own[n]];
+      warnings.push({ day: where, field: '', key: own[n] });
+    }
+    var fields = Object.keys(DAY_SHAPE);
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i], obj = dayObj[f], want = DAY_SHAPE[f];
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) continue;
+      var allowed = DAY_KEYS[f] || null;
+      if (!allowed && f === 'family') {
+        var mem = backupFamily && Array.isArray(backupFamily.members) ? backupFamily.members : null;
+        if (!mem) continue;
+        allowed = mem.map(function (m) { return m && m.id; }).filter(Boolean);
+      }
+      if (!allowed && want && typeof want === 'object') {
+        var wk = Object.keys(want);
+        if (wk.length) allowed = wk;
+      }
+      if (!allowed) continue;
+      var keys = Object.keys(obj);
+      for (var j = 0; j < keys.length; j++) {
+        if (allowed.indexOf(keys[j]) >= 0) continue;
+        delete obj[keys[j]];
+        warnings.push({ day: where, field: f, key: keys[j] });
+      }
+    }
+  }
   function inRange(k, v) {
     var r = RANGES[k];
     if (!r) return true;
@@ -2618,11 +2660,12 @@ html,body{overscroll-behavior:none}
     if (!p || typeof p !== 'object' || Array.isArray(p) || !p.days || typeof p.days !== 'object' || Array.isArray(p.days)) {
       return { ok: false, reason: 'shape' };
     }
-    var dayKeys = Object.keys(p.days);
+    var dayKeys = Object.keys(p.days), warnings = [];
     for (var d = 0; d < dayKeys.length; d++) {
       var day = p.days[dayKeys[d]];
       if (!day || typeof day !== 'object' || Array.isArray(day)) return { ok: false, reason: 'days.' + dayKeys[d] };
       if (!typeOk(DAY_SHAPE, day, true)) return { ok: false, reason: 'days.' + dayKeys[d] };
+      stripDayExtras(day, p.family, dayKeys[d], warnings);
     }
     var clean = {};
     var keys = Object.keys(p);
@@ -2659,7 +2702,7 @@ html,body{overscroll-behavior:none}
         st[sk] = p.settings[sk];
       }
     }
-    return { ok: true, data: { clean: clean, settings: st } };
+    return { ok: true, data: { clean: clean, settings: st }, warnings: warnings };
   }
   // ٢) applyBackup: بتكتب في الحالة بس.
   function applyBackup(data) {
@@ -2679,7 +2722,11 @@ html,body{overscroll-behavior:none}
         return;
       }
       try { applyBackup(res.data); save(); render(); } catch (e) { toast('الملف مش مفهوم'); return; }
-      toast('اتستورد ' + C.ar(Object.keys(S.days).length) + ' يوم');
+      var nDays = Object.keys(S.days).length, w = res.warnings || [];
+      if (!w.length) { toast('اتستورد ' + C.ar(nDays) + ' يوم'); return; }
+      var shown = w.slice(0, 3).map(warnText).join(' · ');
+      var more = w.length > 3 ? ' و' + C.ar(w.length - 3) + ' غيرهم' : '';
+      toast('اتستورد ' + C.ar(nDays) + ' يوم — بس اتشال ' + C.ar(w.length) + ' مفتاح مش معروف: ' + shown + more + ' — باقي البيانات اتستوردت', 6000);
     };
     fr.readAsText(file);
   }
