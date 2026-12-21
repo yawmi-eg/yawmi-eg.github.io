@@ -1531,7 +1531,7 @@ html,body{overscroll-behavior:none}
     var t = tfMeta(id);
     return t.kind === 'cloud'
       ? 'https://api.alquran.cloud/v1/ayah/' + s + ':' + a + '/' + t.ed
-      : 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/' + t.ed + '/' + s + '/' + a + '.json';
+      : 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir/' + t.ed + '/' + s + '/' + a + '.json';
   }
   function tfCacheGet(id, s, a) { try { return localStorage.getItem('ywt.' + id + '.' + s + '.' + a); } catch (e) { return null; } }
   function tfCacheSet(id, s, a, txt) { try { localStorage.setItem('ywt.' + id + '.' + s + '.' + a, txt); } catch (e) { } }
@@ -1553,7 +1553,7 @@ html,body{overscroll-behavior:none}
     var t = tfMeta(id);
     var url = t.kind === 'cloud'
       ? 'https://api.alquran.cloud/v1/surah/' + s + '/' + t.ed
-      : 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/' + t.ed + '/' + s + '.json';
+      : 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir/' + t.ed + '/' + s + '.json';
     window.__toast && window.__toast('بنزّل تفسير السورة…');
     fetch(url).then(function (r) { return r.json(); }).then(function (j) {
       var n = 0;
@@ -2573,9 +2573,23 @@ html,body{overscroll-behavior:none}
     fr.onload = function () {
       try {
         var p = JSON.parse(fr.result);
-        if (!p || !p.days) throw new Error('bad');
-        S = Object.assign(clone(DEFAULTS), p);
-        S.settings = Object.assign(clone(DEFAULTS.settings), p.settings || {});
+        if (!p || typeof p !== 'object' || Array.isArray(p) || !p.days || typeof p.days !== 'object' || Array.isArray(p.days)) throw new Error('bad');
+        var unsafeKey = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
+        var clean = {};
+        Object.keys(p).forEach(function (k) {
+          if (unsafeKey(k)) return;
+          if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) {
+            var want = DEFAULTS[k];
+            if (Array.isArray(want) ? !Array.isArray(p[k]) : (want !== null && typeof p[k] !== typeof want)) return;
+          }
+          clean[k] = p[k];
+        });
+        S = Object.assign(clone(DEFAULTS), clean);
+        var st = {};
+        if (p.settings && typeof p.settings === 'object' && !Array.isArray(p.settings)) {
+          Object.keys(p.settings).forEach(function (k) { if (!unsafeKey(k)) st[k] = p.settings[k]; });
+        }
+        S.settings = Object.assign(clone(DEFAULTS.settings), st);
         save(); render(); toast('اتستورد ' + C.ar(Object.keys(S.days).length) + ' يوم');
       } catch (e) { toast('الملف مش مفهوم'); }
     };
