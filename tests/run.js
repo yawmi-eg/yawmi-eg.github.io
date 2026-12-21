@@ -65,10 +65,23 @@ var C = { ar: function (n) { return String(n); } };
 function FileReader() { var self = this; this.readAsText = function (f) { self.result = f.text; self.onload(); }; }
 `;
 
+// الدوال المساعدة اللي validateBackup بيتعمد عليها (مش موجودة في النسخ القديمة).
+function extractOptional(name) {
+  try { return extractFunction(name); } catch (e) { return ''; }
+}
+function extractRanges() {
+  const m = html.match(/var RANGES = \{[^}]*\};/);
+  return m ? m[0] : '';
+}
+
 try {
   const code = [
     extractDefaults(),
     stub,
+    extractOptional('unsafeKey'),
+    extractOptional('typeOk'),
+    extractRanges(),
+    extractOptional('inRange'),
     extractFunction('validateBackup'),
     extractFunction('applyBackup'),
     extractFunction('importData')
@@ -137,11 +150,10 @@ t('settings.__proto__ بيتشال', () => {
   eq(r.data.settings.theme, 'dark', 'الإعداد السليم');
   eq(Object.keys(r.data.settings), ['theme'], 'مفاتيح الإعدادات');
 });
-t('نوع غلط لحقل معروف بيتشال والباقي بيفضل', () => {
-  const r = validate({ days: { d: {} }, weights: 'مش مصفوفة', pauses: [1] });
-  ok(r.ok);
-  eq(Object.keys(r.data.clean).includes('weights'), false, 'weights المفروض يتشال');
-  ok(Object.keys(r.data.clean).includes('pauses'), 'pauses المفروض يفضل');
+t('نوع غلط لحقل معروف بيرفض الملف كله', () => {
+  const r = validate({ days: { d: {} }, weights: 'مش مصفوفة' });
+  ok(!r.ok, 'المفروض يترفض مش يتشال الحقل ونسيب الباقي');
+  eq(r.reason, 'weights', 'السبب');
 });
 t('بيانات إضافية سليمة بتفضل', () => {
   const r = validate({ days: { d: {} }, ayahBookmarks: [{ s: 1, a: 2 }] });
@@ -202,6 +214,53 @@ t('ملف فيه __proto__: بيتستورد من غير تلويث', () => {
   const res = importText(JSON.stringify({ __proto__: { polluted: 1 }, days: { d: {} } }));
   ok(/اتستورد/.test(res.toasts[0]), 'المفروض ينجح: ' + res.toasts[0]);
   eq(run('Object.prototype.polluted'), undefined, 'Object.prototype اتلوث');
+});
+
+// ---------- ٦) قيم غلط = الملف كله مرفوض (BUG-002) ----------
+console.log('\n٦) قيم غلط: الملف كله يترفض (BUG-002)');
+t('settings.lat نص يترفض', () => ok(!validate({ days: { d: {} }, settings: { lat: 'abc' } }).ok));
+t('settings.lat بره المدى يترفض (200)', () => ok(!validate({ days: { d: {} }, settings: { lat: 200 } }).ok));
+t('settings.lat في المدى يعدي (-90 و 90)', () => {
+  ok(validate({ days: { d: {} }, settings: { lat: -90 } }).ok);
+  ok(validate({ days: { d: {} }, settings: { lat: 90 } }).ok);
+});
+t('settings.offsets.fajr نص يترفض', () => ok(!validate({ days: { d: {} }, settings: { offsets: { fajr: 'x' } } }).ok));
+t('settings نص بدل كائن يترفض', () => ok(!validate({ days: { d: {} }, settings: 'x' }).ok));
+t('يوم = null يترفض', () => ok(!validate({ days: { '2026-12-20': null } }).ok));
+t('يوم = نص يترفض', () => ok(!validate({ days: { '2026-12-20': 'x' } }).ok));
+t('إعداد مش معروف بيتحفظ زي ما هو', () => {
+  const r = validate({ days: { d: {} }, settings: { futureThing: 5 } });
+  ok(r.ok);
+  eq(r.data.settings.futureThing, 5, 'الإعداد الجديد');
+});
+t('ملف مرفوض ما بيمسحش البيانات ولا بيعمل save', () => {
+  const res = importText(JSON.stringify({ days: { '2026-12-20': null }, settings: { lat: 'abc' } }));
+  eq(res.S.days, {}, 'الأيام اتمسحت');
+  eq(run('saves'), 0, 'اتعمل save');
+});
+t('importData بيقول «قيم غلط» مش «الملف مش مفهوم»', () => {
+  const res = importText(JSON.stringify({ days: { d: {} }, settings: { lat: 'abc' } }));
+  ok(/قيم غلط/.test(res.toasts[0] || ''), 'الرسالة: ' + (res.toasts[0] || 'مفيش'));
+});
+
+// ---------- ٧) BUG-001: الأذكار في نفس موديول البيانات ----------
+console.log('\n٧) BUG-001: أذكار الصباح/المساء بتقرا من موديولها');
+const blocks = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const dataIdx = blocks.findIndex(b => b.includes('var DATA = {'));
+const viewIdx = blocks.findIndex(b => b.includes('function viewAdhkarPart'));
+const shellIdx = blocks.findIndex(b => b.includes('var TITLES = {'));
+t('دالة أذكار الصباح/المساء موجودة', () => ok(viewIdx >= 0, 'مش موجودة خالص'));
+t('وهي في نفس موديول DATA', () => eq(viewIdx, dataIdx, 'موديول تاني'));
+t('وموديول الشل مش بينادي DATA ولا dhBump', () => {
+  ok(shellIdx >= 0, 'موديول الشل مش موجود');
+  const shell = blocks[shellIdx];
+  ok(!/DATA\./.test(shell), 'الشل لسه بيستخدم DATA');
+  ok(!/\bdhBump\s*\(/.test(shell), 'الشل لسه بينادي dhBump');
+});
+t('ومصدَّرين عبر window.YawmiExtraViews', () => {
+  ok(/window\.YawmiExtraViews\s*=/.test(html), 'مفيش تصدير');
+  const m = html.match(/window\.YawmiExtraViews\s*=\s*\{([\s\S]*?)\};/);
+  ok(m && /adhkarm/.test(m[1]) && /adhkare/.test(m[1]), 'adhkarm/adhkare مش مصدّرين');
 });
 
 console.log('\n' + (fail === 0 ? 'النتيجة: ' + pass + '/' + (pass + fail) + ' ناجح ✓' : 'النتيجة: ' + pass + ' ناجح · ' + fail + ' فاشل ✗'));
