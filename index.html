@@ -5,31 +5,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <script>
-/* شبكة أمان: لو حصل خطأ في التشغيل، نعرض رسالته بدل شاشة فاضية */
-window.addEventListener('error', function (e) {
-  try {
+/* شبكة أمان: لو حصل خطأ في التشغيل، نعرض رسالته بدل شاشة فاضية.
+   الشريط بيقعد فوق شريط التابات (مش فوقه)، وبيتقفل لوحده بعد ١٠ ثواني أو بزرار ×،
+   وبيزوّد مساحة سفلية للصفحة عشان ما يغطّيش آخر المحتوى. */
+(function () {
+  var HIDE_MS = 10000, timer = null, pad = 0;
+  function hide() {
     var d = document.getElementById('bootErr');
-    if (!d) {
-      d = document.createElement('div');
-      d.id = 'bootErr';
-      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#7a2e2e;color:#fff;padding:12px;font:12px/1.6 system-ui,sans-serif;z-index:99999;direction:rtl;text-align:right';
-      (document.body || document.documentElement).appendChild(d);
-    }
-    d.textContent = 'حصل خطأ في التشغيل: ' + (e && e.message ? e.message : 'خطأ غير معروف') + ' — ابعتهولنا';
-  } catch (_) { }
-}, true);
-window.addEventListener('unhandledrejection', function (e) {
-  try {
-    var d = document.getElementById('bootErr');
-    if (!d) {
-      d = document.createElement('div');
-      d.id = 'bootErr';
-      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#7a2e2e;color:#fff;padding:12px;font:12px/1.6 system-ui,sans-serif;z-index:99999;direction:rtl;text-align:right';
-      (document.body || document.documentElement).appendChild(d);
-    }
-    d.textContent = 'حصل خطأ في التشغيل: ' + ((e && e.reason && (e.reason.message || e.reason)) || 'وعد فشل') + ' — ابعتهولنا';
-  } catch (_) { }
-});
+    if (d && d.parentNode) d.parentNode.removeChild(d);
+    if (pad && document.body) { document.body.style.paddingBottom = ''; pad = 0; }
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+  function show(msg) {
+    try {
+      var d = document.getElementById('bootErr');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'bootErr';
+        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#7a2e2e;color:#fff;padding:12px 42px 12px 12px;font:12px/1.6 system-ui,sans-serif;z-index:99999;direction:rtl;text-align:right;border-radius:12px 12px 0 0';
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'إغلاق');
+        x.textContent = '×';
+        x.style.cssText = 'position:absolute;left:6px;top:4px;background:none;border:0;color:#fff;font:20px/1 system-ui,sans-serif;padding:6px 10px';
+        x.onclick = hide;
+        var t = document.createElement('span');
+        t.id = 'bootErrMsg';
+        d.appendChild(t); d.appendChild(x);
+        (document.body || document.documentElement).appendChild(d);
+      }
+      var m = document.getElementById('bootErrMsg');
+      if (m) m.textContent = msg;
+      var tabbar = document.querySelector('.tabbar');
+      var tabH = (tabbar && tabbar.offsetHeight) || 0;
+      d.style.bottom = tabH + 'px';
+      if (document.body) {
+        pad = (d.offsetHeight || 0);
+        document.body.style.paddingBottom = pad ? (pad + tabH) + 'px' : '';
+      }
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(hide, HIDE_MS);
+    } catch (_) { }
+  }
+  window.__bootErr = show;
+  window.__bootErrHide = hide;
+  window.addEventListener('error', function (e) {
+    show('حصل خطأ في التشغيل: ' + (e && e.message ? e.message : 'خطأ غير معروف') + ' — ابعتهولنا');
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    show('حصل خطأ في التشغيل: ' + ((e && e.reason && (e.reason.message || e.reason)) || 'وعد فشل') + ' — ابعتهولنا');
+  });
+})();
 </script>
 <meta name="description" content="يومك في شاشة واحدة: الصلوات وحالتها، ورد القرآن والختمة، الصيام، الأذكار، الوزن، الرياضة، القراءة، مهامك اليومية، وتقرير أسبوعي.">
 <meta name="theme-color" content="#FBF6EC">
@@ -1659,7 +1685,42 @@ html,body{overscroll-behavior:none}
 
   window.__yawmiFit = fitMushaf;
 
-  window.YawmiExtraViews = { adhkarfull: viewAdhkarFull, about: viewAbout };
+  /* ---------- أذكار الصباح والمساء ---------- */
+  /* ---------- أذكار الصباح والمساء ---------- */
+  function viewAdhkarPart(kind) {
+    var morning = kind === 'morning';
+    var title = morning ? 'أذكار الصباح' : 'أذكار المساء';
+    if (!DATA.adhkar) {
+      ensure().then(function () { if (window.__rerender) window.__rerender(); });
+      return '<div class="card"><div class="empty">بيحمّل الأذكار…</div></div>';
+    }
+    var idx = -1;
+    for (var i = 0; i < DATA.adhkar.length; i++) {
+      var tt = DATA.adhkar[i].t || '';
+      if (tt.indexOf('الصَّبَاح') >= 0 || tt.indexOf('الصباح') >= 0) { idx = i; break; }
+    }
+    if (idx < 0) idx = 26;
+    var c = DATA.adhkar[idx];
+    var hint = morning
+      ? 'الذكر اللي في ملاحظته «وإذا أمسى» بيتقال في الصباح بلفظ «أصبحنا»، وبالليل بلفظ «أمسينا».'
+      : 'نفس الأذكار، والفرق في اللفظ: «أصبحنا» ← «أمسينا»، و«هذا اليوم» ← «هذه الليلة» زي ما في الملاحظات.';
+    return '<div class="card tight"><div class="card-h"><h2>' + title + '</h2><span class="sub">' + C.ar(c.i.length) + ' ذكر</span></div>' +
+      '<div class="hint">' + esc(hint) + '</div></div>' +
+      c.i.map(function (it, k) {
+        var n = dhCount(idx, k);
+        return '<div class="card tight"><div class="dh-t">' + esc(it.t) + '</div>' +
+          (it.n ? '<div class="dh-n">' + esc(it.n.replace(/^\(\)\s*/, '')) + '</div>' : '') +
+          '<div class="row between mt10"><span class="hint">' + (n ? 'عددك: ' + C.ar(n) : '') + '</span>' +
+          '<button class="pbtn" data-act="dhbump:' + idx + ':' + k + '">+ سبّح</button></div></div>';
+      }).join('');
+  }
+
+  window.YawmiExtraViews = {
+    adhkarfull: viewAdhkarFull, about: viewAbout,
+    adhkarm: function () { return viewAdhkarPart('morning'); },
+    adhkare: function () { return viewAdhkarPart('evening'); }
+  };
+  window.YawmiAdhkar = { count: dhCount, bump: dhBump };
 })();
 
 </script>
@@ -2502,23 +2563,66 @@ html,body{overscroll-behavior:none}
   }
   // استيراد النسخة الاحتياطية — تلات خطوات، كل واحدة مسؤولية واحدة (SRP):
   // ١) validateBackup: نقية، بترجع {ok,data} — مش بتلمس S ولا الـDOM ولا toast.
+  function unsafeKey(k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; }
+
+  // مطابقة شكل متداخلة: want هو الشكل الافتراضي، got هو اللي جاي من الملف.
+  // رقم لازم يكون رقم حقيقي (مش NaN ولا نص)، ومصفوفة لازم تكون مصفوفة، وهكذا.
+  function typeOk(want, got) {
+    if (want === null) return true;
+    if (Array.isArray(want)) return Array.isArray(got);
+    if (typeof want === 'number') return typeof got === 'number' && isFinite(got);
+    if (typeof want === 'object') {
+      if (!got || typeof got !== 'object' || Array.isArray(got)) return false;
+      var keys = Object.keys(got);
+      for (var i = 0; i < keys.length; i++) {
+        if (unsafeKey(keys[i])) continue;
+        if (Object.prototype.hasOwnProperty.call(want, keys[i]) && !typeOk(want[keys[i]], got[keys[i]])) return false;
+      }
+      return true;
+    }
+    return typeof got === typeof want;
+  }
+
+  // الإحداثيات بتتحسب منها المواقيت — أي رقم بره المدى بيكسرها.
+  var RANGES = { lat: [-90, 90], lon: [-180, 180] };
+  function inRange(k, v) {
+    var r = RANGES[k];
+    if (!r) return true;
+    return typeof v === 'number' && isFinite(v) && v >= r[0] && v <= r[1];
+  }
+
   function validateBackup(p) {
-    var unsafeKey = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
     if (!p || typeof p !== 'object' || Array.isArray(p) || !p.days || typeof p.days !== 'object' || Array.isArray(p.days)) {
       return { ok: false, reason: 'shape' };
     }
+    var dayKeys = Object.keys(p.days);
+    for (var d = 0; d < dayKeys.length; d++) {
+      var day = p.days[dayKeys[d]];
+      if (!day || typeof day !== 'object' || Array.isArray(day)) return { ok: false, reason: 'days.' + dayKeys[d] };
+    }
     var clean = {};
-    Object.keys(p).forEach(function (k) {
-      if (unsafeKey(k)) return;
-      if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) {
-        var want = DEFAULTS[k];
-        if (Array.isArray(want) ? !Array.isArray(p[k]) : (want !== null && typeof p[k] !== typeof want)) return;
+    var keys = Object.keys(p);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (unsafeKey(k)) continue;
+      if (Object.prototype.hasOwnProperty.call(DEFAULTS, k) && !typeOk(DEFAULTS[k], p[k])) {
+        return { ok: false, reason: k };
       }
       clean[k] = p[k];
-    });
+    }
     var st = {};
-    if (p.settings && typeof p.settings === 'object' && !Array.isArray(p.settings)) {
-      Object.keys(p.settings).forEach(function (k) { if (!unsafeKey(k)) st[k] = p.settings[k]; });
+    if (p.settings !== undefined) {
+      if (!p.settings || typeof p.settings !== 'object' || Array.isArray(p.settings)) return { ok: false, reason: 'settings' };
+      var sKeys = Object.keys(p.settings);
+      for (var j = 0; j < sKeys.length; j++) {
+        var sk = sKeys[j];
+        if (unsafeKey(sk)) continue;
+        if (Object.prototype.hasOwnProperty.call(DEFAULTS.settings, sk)) {
+          if (!typeOk(DEFAULTS.settings[sk], p.settings[sk])) return { ok: false, reason: 'settings.' + sk };
+          if (!inRange(sk, p.settings[sk])) return { ok: false, reason: 'settings.' + sk };
+        }
+        st[sk] = p.settings[sk];
+      }
     }
     return { ok: true, data: { clean: clean, settings: st } };
   }
@@ -2535,7 +2639,10 @@ html,body{overscroll-behavior:none}
       var parsed;
       try { parsed = JSON.parse(fr.result); } catch (e) { toast('الملف مش مفهوم'); return; }
       var res = validateBackup(parsed);
-      if (!res.ok) { toast('الملف مش مفهوم'); return; }
+      if (!res.ok) {
+        toast(res.reason === 'shape' ? 'الملف مش مفهوم' : 'النسخة فيها قيم غلط — مش هتستورد');
+        return;
+      }
       try { applyBackup(res.data); save(); render(); } catch (e) { toast('الملف مش مفهوم'); return; }
       toast('اتستورد ' + C.ar(Object.keys(S.days).length) + ' يوم');
     };
@@ -3347,39 +3454,10 @@ document.addEventListener('change', function (e) {
 });
 
 
-  /* ---------- أذكار الصباح والمساء ---------- */
-  function viewAdhkarPart(kind) {
-    var morning = kind === 'morning';
-    var title = morning ? 'أذكار الصباح' : 'أذكار المساء';
-    if (!DATA.adhkar) {
-      ensure().then(function () { if (window.__rerender) window.__rerender(); });
-      return '<div class="card"><div class="empty">بيحمّل الأذكار…</div></div>';
-    }
-    var idx = -1;
-    for (var i = 0; i < DATA.adhkar.length; i++) {
-      var tt = DATA.adhkar[i].t || '';
-      if (tt.indexOf('الصَّبَاح') >= 0 || tt.indexOf('الصباح') >= 0) { idx = i; break; }
-    }
-    if (idx < 0) idx = 26;
-    var c = DATA.adhkar[idx];
-    var hint = morning
-      ? 'الذكر اللي في ملاحظته «وإذا أمسى» بيتقال في الصباح بلفظ «أصبحنا»، وبالليل بلفظ «أمسينا».'
-      : 'نفس الأذكار، والفرق في اللفظ: «أصبحنا» ← «أمسينا»، و«هذا اليوم» ← «هذه الليلة» زي ما في الملاحظات.';
-    return '<div class="card tight"><div class="card-h"><h2>' + title + '</h2><span class="sub">' + C.ar(c.i.length) + ' ذكر</span></div>' +
-      '<div class="hint">' + esc(hint) + '</div></div>' +
-      c.i.map(function (it, k) {
-        var n = dhCount(idx, k);
-        return '<div class="card tight"><div class="dh-t">' + esc(it.t) + '</div>' +
-          (it.n ? '<div class="dh-n">' + esc(it.n.replace(/^\(\)\s*/, '')) + '</div>' : '') +
-          '<div class="row between mt10"><span class="hint">' + (n ? 'عددك: ' + C.ar(n) : '') + '</span>' +
-          '<button class="pbtn" data-act="dhbump:' + idx + ':' + k + '">+ سبّح</button></div></div>';
-      }).join('');
-  }
-
   /* ---------- shell ---------- */
   var VIEWS = Object.assign({
     today: viewToday, prayer: viewPrayer, quran: viewQuran, health: viewHealth, report: viewReport,
-    alarms: viewAlarms, adhkarm: function () { return viewAdhkarPart('morning'); }, adhkare: function () { return viewAdhkarPart('evening'); },
+    alarms: viewAlarms, adhkarm: null, adhkare: null,
     adhkar: viewAdhkar, family: viewFamily, pause: viewPause, notify: viewNotify, backup: viewBackup, settings: viewSettings, qibla: viewQibla,
     bookmarks: null, about: null
   }, window.YawmiExtraViews || {});
@@ -3586,7 +3664,7 @@ document.addEventListener('change', function (e) {
       return;
     }
     if (a === 'adhantest') { adhanTest(parts[1]); return; }
-    if (a === 'dhbump') { var bch = +parts[1], bit = +parts[2]; var bn = dhBump(bch, bit); render(); return; }
+    if (a === 'dhbump') { var bn = window.YawmiAdhkar.bump(+parts[1], +parts[2]); render(); return; }
     if (a === 'iqset') {
       if (!S.settings.iqama) S.settings.iqama = {};
       S.settings.iqama[parts[1]] = +parts[2];
