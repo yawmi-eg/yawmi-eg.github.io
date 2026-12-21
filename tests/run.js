@@ -266,6 +266,19 @@ t('settings.offsets.fajr = -5 يعدي', () => ok(validate({ days: { d: {} }, se
 t('settings.iqama.fajr = -1 يترفض', () => ok(!validate({ days: { d: {} }, settings: { iqama: { fajr: -1 } } }).ok));
 t('settings.iqama.fajr = 20 يعدي', () => ok(validate({ days: { d: {} }, settings: { iqama: { fajr: 20 } } }).ok));
 t('settings.preAlert = 999 يترفض', () => ok(!validate({ days: { d: {} }, settings: { preAlert: 999 } }).ok));
+t('يوم فيه workout.type = null يعدي (مش متحدد)', () => {
+  const r = validate({ days: { d: { workout: { on: false, type: null } } } });
+  ok(r.ok, 'السبب: ' + (r.reason || ''));
+});
+t('يوم فيه quran = null و tasks = null يعدي', () => {
+  ok(validate({ days: { d: { quran: null, tasks: null } } }).ok);
+});
+t('settings.lat = null لسه يترفض', () => {
+  const r = validate({ days: { d: {} }, settings: { lat: null } });
+  ok(!r.ok, 'المفروض يترفض');
+  eq(r.reason, 'settings.lat', 'السبب');
+});
+t('يوم فيه prayers نص لسه يترفض', () => ok(!validate({ days: { d: { prayers: 'x' } } }).ok));
 
 // ---------- ٧) BUG-001: الأذكار في نفس موديول البيانات ----------
 console.log('\n٧) BUG-001: أذكار الصباح/المساء بتقرا من موديولها');
