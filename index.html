@@ -2500,30 +2500,44 @@ html,body{overscroll-behavior:none}
     document.body.appendChild(a); a.click(); a.remove();
     toast('اتصدّر');
   }
+  // استيراد النسخة الاحتياطية — تلات خطوات، كل واحدة مسؤولية واحدة (SRP):
+  // ١) validateBackup: نقية، بترجع {ok,data} — مش بتلمس S ولا الـDOM ولا toast.
+  function validateBackup(p) {
+    var unsafeKey = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
+    if (!p || typeof p !== 'object' || Array.isArray(p) || !p.days || typeof p.days !== 'object' || Array.isArray(p.days)) {
+      return { ok: false, reason: 'shape' };
+    }
+    var clean = {};
+    Object.keys(p).forEach(function (k) {
+      if (unsafeKey(k)) return;
+      if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) {
+        var want = DEFAULTS[k];
+        if (Array.isArray(want) ? !Array.isArray(p[k]) : (want !== null && typeof p[k] !== typeof want)) return;
+      }
+      clean[k] = p[k];
+    });
+    var st = {};
+    if (p.settings && typeof p.settings === 'object' && !Array.isArray(p.settings)) {
+      Object.keys(p.settings).forEach(function (k) { if (!unsafeKey(k)) st[k] = p.settings[k]; });
+    }
+    return { ok: true, data: { clean: clean, settings: st } };
+  }
+  // ٢) applyBackup: بتكتب في الحالة بس.
+  function applyBackup(data) {
+    S = Object.assign(clone(DEFAULTS), data.clean);
+    S.settings = Object.assign(clone(DEFAULTS.settings), data.settings);
+    return S;
+  }
+  // ٣) importData: توصيل الملف والرد على المستخدم بس.
   function importData(file) {
     var fr = new FileReader();
     fr.onload = function () {
-      try {
-        var p = JSON.parse(fr.result);
-        if (!p || typeof p !== 'object' || Array.isArray(p) || !p.days || typeof p.days !== 'object' || Array.isArray(p.days)) throw new Error('bad');
-        var unsafeKey = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
-        var clean = {};
-        Object.keys(p).forEach(function (k) {
-          if (unsafeKey(k)) return;
-          if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) {
-            var want = DEFAULTS[k];
-            if (Array.isArray(want) ? !Array.isArray(p[k]) : (want !== null && typeof p[k] !== typeof want)) return;
-          }
-          clean[k] = p[k];
-        });
-        S = Object.assign(clone(DEFAULTS), clean);
-        var st = {};
-        if (p.settings && typeof p.settings === 'object' && !Array.isArray(p.settings)) {
-          Object.keys(p.settings).forEach(function (k) { if (!unsafeKey(k)) st[k] = p.settings[k]; });
-        }
-        S.settings = Object.assign(clone(DEFAULTS.settings), st);
-        save(); render(); toast('اتستورد ' + C.ar(Object.keys(S.days).length) + ' يوم');
-      } catch (e) { toast('الملف مش مفهوم'); }
+      var parsed;
+      try { parsed = JSON.parse(fr.result); } catch (e) { toast('الملف مش مفهوم'); return; }
+      var res = validateBackup(parsed);
+      if (!res.ok) { toast('الملف مش مفهوم'); return; }
+      try { applyBackup(res.data); save(); render(); } catch (e) { toast('الملف مش مفهوم'); return; }
+      toast('اتستورد ' + C.ar(Object.keys(S.days).length) + ' يوم');
     };
     fr.readAsText(file);
   }
