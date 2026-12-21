@@ -1279,49 +1279,6 @@ html,body{overscroll-behavior:none}
       '<div class="hint mt10">بيانات التجويد من Quran-Tajweed-Engine (MIT).</div></div>';
   }
 
-  function viewMushaf() {
-    if (tajOn() && !TJ) loadTajweed().then(function () { if (window.__rerender) window.__rerender(); if (window.__useTextPage) window.__useTextPage(); });
-    if (state.err) return '<div class="card"><div class="empty">' + state.err + '</div><button class="btn gold block mt10" data-q="reload">حاول تاني</button></div>';
-    if (!DATA.pages) { ensure().then(function () { if (window.__rerender) window.__rerender(); }); return '<div class="card"><div class="empty">بيفتح المصحف…</div></div>'; }
-    var p = state.page || mark().page || 1;
-    var pg = DATA.pages[p - 1];
-    var curSurah = null, body = '';
-    pg.a.forEach(function (a) {
-      if (a.s !== curSurah) {
-        curSurah = a.s;
-        var sn = DATA.surahs[a.s - 1];
-        if (a.v === 1 && a.s !== 1) body += '<div class="sura-band">سُورَةُ ' + esc(sn.name) + '</div>';
-        if (a.v === 1 && a.s !== 1 && a.s !== 9) body += '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
-      }
-      var raw = a.t, off = 0;
-      if (a.v === 1 && a.s !== 1) {
-        var m0 = raw.match(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/);
-        if (m0) { off = m0[0].length; }
-      }
-      var t = raw.slice(off);
-      var whtml;
-      if (tajOn()) {
-        whtml = renderTajweed(a.s, a.v, raw, off);
-      } else {
-        var words = t.split(/\s+/).filter(Boolean);
-        whtml = words.map(function (w, k) {
-          return '<span class="qwd" data-q="word:' + a.s + ':' + a.v + ':' + k + '">' + esc(w) + '</span>';
-        }).join(' ');
-      }
-      body += '<span class="ay" data-q="ayah:' + a.s + ':' + a.v + '">' + whtml +
-        '<span class="vmark">' + C.ar(a.v) + '</span></span> ';
-    });
-    return '<div class="mushaf-full">' +
-      '<div class="mushaf-bar">' +
-      '<span class="pgnum">صفحة ' + C.ar(p) + ' من ٦٠٤ · الجزء ' + C.ar(pg.j || C.juzOf(p)) + '</span>' +
-      '<button class="pbtn" data-q="mmenu">⋮</button>' +
-      '</div>' +
-      '<div class="mushaf-frame" id="mushafFrame">' +
-      '<div class="pagebox" id="pageBox"><img id="pageImg" alt="صفحة ' + C.ar(p) + '" class="pageimg"></div>' +
-      '<div class="mushaf-inner rw-' + riwaya() + '" id="mushafInner" hidden>' + body + '</div>' +
-      '</div>' +
-      '</div>';
-  }
   function fitMushaf() {
     var inner = $('mushafInner'), frame = $('mushafFrame');
     if (!inner || !frame) return;
@@ -1344,20 +1301,6 @@ html,body{overscroll-behavior:none}
   }
   window.__fitMushaf = fitMushaf;
 
-  /* ---------- surah / juz index ---------- */
-  function viewSurahs() {
-    if (!DATA.surahs) { ensure().then(function () { if (window.__rerender) window.__rerender(); }); return '<div class="card"><div class="empty">بيحمّل الفهرس…</div></div>'; }
-    var rows = DATA.surahs.map(function (s) {
-      return '<button class="srow" data-q="goto:' + s.p + '">' +
-        '<span class="sn">' + C.ar(s.n) + '</span>' +
-        '<span class="st">' + esc(stripTashkeel(s.name)) + '</span>' +
-        '<span class="sm">' + C.ar(s.c) + ' آية · ص ' + C.ar(s.p) + '</span></button>';
-    }).join('');
-    return '<div class="card"><div class="card-h"><h2>فهرس السور</h2><span class="sub">١١٤ سورة</span></div>' + rows + '</div>' +
-      '<div class="card"><div class="card-h"><h2>الأجزاء</h2></div><div class="jgrid">' +
-      juzTable().map(function (j) { return '<button class="jcell" data-q="goto:' + j.p + '"><b>' + C.ar(j.n) + '</b><span>ص ' + C.ar(j.p) + '</span></button>'; }).join('') +
-      '</div></div>';
-  }
 
   /* ---------- adhkar ---------- */
   function viewAdhkarFull() {
@@ -1700,17 +1643,6 @@ html,body{overscroll-behavior:none}
     return S.dhikr[key];
   }
 
-  /* ---------- bookmarks view ---------- */
-  function viewBookmarks() {
-    var list = bookmarks();
-    if (!list.length) return '<div class="card"><div class="card-h"><h2>العلامات المحفوظة</h2></div><div class="empty">مفيش آيات محفوظة لسه — دوس على أي آية في المصحف واختار «حفظ».</div></div>';
-    return '<div class="card"><div class="card-h"><h2>العلامات المحفوظة</h2><span class="sub">' + C.ar(list.length) + ' آية</span></div>' +
-      list.slice().reverse().map(function (b) {
-        return '<div class="brow"><button class="btxt" data-q="gobm:' + b.s + ':' + b.a + '"><b>' + esc(ayahRef(b.s, b.a)) + '</b>' +
-          '<span>' + esc((b.t || '').slice(0, 70)) + '</span></button>' +
-          '<button class="pbtn" data-q="bdel:' + b.s + ':' + b.a + '">حذف</button></div>';
-      }).join('') + '</div>';
-  }
 
   /* ---------- about ---------- */
   function viewAbout() {
