@@ -69,9 +69,13 @@ function FileReader() { var self = this; this.readAsText = function (f) { self.r
 function extractOptional(name) {
   try { return extractFunction(name); } catch (e) { return ''; }
 }
-function extractRanges() {
-  const m = html.match(/var RANGES = \{[^}]*\};/);
-  return m ? m[0] : '';
+function extractVarObject(name) {
+  const i = html.indexOf('var ' + name + ' = {');
+  if (i < 0) return '';
+  const open = html.indexOf('{', i);
+  const close = matchBrace(html, open);
+  if (close < 0) return '';
+  return 'var ' + name + ' = ' + html.slice(open, close + 1) + ';';
 }
 
 try {
@@ -80,7 +84,9 @@ try {
     stub,
     extractOptional('unsafeKey'),
     extractOptional('typeOk'),
-    extractRanges(),
+    extractVarObject('RANGES'),
+    extractVarObject('NESTED_RANGES'),
+    extractVarObject('DAY_SHAPE'),
     extractOptional('inRange'),
     extractFunction('validateBackup'),
     extractFunction('applyBackup'),
@@ -242,6 +248,22 @@ t('importData بيقول «قيم غلط» مش «الملف مش مفهوم»',
   const res = importText(JSON.stringify({ days: { d: {} }, settings: { lat: 'abc' } }));
   ok(/قيم غلط/.test(res.toasts[0] || ''), 'الرسالة: ' + (res.toasts[0] || 'مفيش'));
 });
+
+// ---------- ٦ب) شكل اليوم ونطاق الإزاحات (مراجعة ٢١/١٢) ----------
+console.log('\n٦ب) شكل اليوم + نطاق الإزاحات');
+t('يوم فيه prayers نص يترفض', () => ok(!validate({ days: { d: { prayers: 'x' } } }).ok));
+t('يوم فيه quran نص يترفض', () => ok(!validate({ days: { d: { quran: 'x' } } }).ok));
+t('يوم فيه tasks مش مصفوفة يترفض', () => ok(!validate({ days: { d: { tasks: 'x' } } }).ok));
+t('يوم فيه workout نص يترفض', () => ok(!validate({ days: { d: { workout: 'x' } } }).ok));
+t('يوم فاضي {} يعدي (day() بتملا الافتراضي)', () => ok(validate({ days: { d: {} } }).ok));
+t('يوم كامل سليم يعدي', () => {
+  ok(validate({ days: { d: { prayers: { fajr: true }, quran: 3, tasks: [], workout: { on: false, type: '' }, reading: { unit: 'pages', amount: 2 }, family: {}, fasting: { fasted: false, type: '' }, adhkar: {} } } }).ok);
+});
+t('settings.offsets.fajr = 1e9 يترفض', () => ok(!validate({ days: { d: {} }, settings: { offsets: { fajr: 1e9 } } }).ok));
+t('settings.offsets.fajr = -5 يعدي', () => ok(validate({ days: { d: {} }, settings: { offsets: { fajr: -5 } } }).ok));
+t('settings.iqama.fajr = -1 يترفض', () => ok(!validate({ days: { d: {} }, settings: { iqama: { fajr: -1 } } }).ok));
+t('settings.iqama.fajr = 20 يعدي', () => ok(validate({ days: { d: {} }, settings: { iqama: { fajr: 20 } } }).ok));
+t('settings.preAlert = 999 يترفض', () => ok(!validate({ days: { d: {} }, settings: { preAlert: 999 } }).ok));
 
 // ---------- ٧) BUG-001: الأذكار في نفس موديول البيانات ----------
 console.log('\n٧) BUG-001: أذكار الصباح/المساء بتقرا من موديولها');
