@@ -61,7 +61,7 @@ var toasts = [], saves = 0, renders = 0;
 function toast(m) { toasts.push(m); }
 function save() { saves++; }
 function render() { renders++; }
-var C = { ar: function (n) { return String(n); } };
+var C = { ar: function (n) { return String(n); }, PRAYERS: PRAYERS };
 function FileReader() { var self = this; this.readAsText = function (f) { self.result = f.text; self.onload(); }; }
 `;
 
@@ -81,6 +81,7 @@ function extractVarObject(name) {
 try {
   const code = [
     extractDefaults(),
+    (html.match(/var PRAYERS = \[[^\]]*\];/) || [''])[0],
     stub,
     extractOptional('unsafeKey'),
     extractOptional('typeOk'),
@@ -90,6 +91,11 @@ try {
     extractVarObject('TAFSIR_SOURCE'),
     (html.match(/var TAFSIR_PIN = '[^']*';/) || [''])[0],
     extractOptional('inRange'),
+    extractVarObject('DAY_KEYS'),
+    extractOptional('stripDayExtras'),
+    extractVarObject('DAY_FIELD_AR'),
+    extractOptional('warnText'),
+    extractOptional('day'),
     extractFunction('validateBackup'),
     extractFunction('applyBackup'),
     extractFunction('importData')
@@ -337,6 +343,87 @@ t('رابط السورة من cloud', () => {
 t('رابط كلمات الآية', () => {
   eq(run("TAFSIR_SOURCE.words('2:255')"),
     'https://api.quran.com/api/v4/verses/by_key/2:255?words=true&word_fields=transliteration,root,lemma&language=ar');
+});
+
+// ---------- ٩) quran مش متحدد + المفاتيح الزيادة ----------
+console.log('\n٩) quran مش متحدد + المفاتيح الزيادة (YAWMI-DAYDEF-001 / YAWMI-SHAPE-001)');
+t('يوم مستورد فيه quran = null: day() بتحط ٠', () => {
+  const res = importText(JSON.stringify({ days: { '2026-12-20': { quran: null } } }));
+  eq(res.S.days['2026-12-20'].quran, null, 'الملف نفسه فيه null');
+  eq(run('day("2026-12-20").quran'), 0, 'قيمة quran بعد day()');
+});
+t('يوم مستورد من غير quran خالص: day() بتحط ٠', () => {
+  importText(JSON.stringify({ days: { '2026-12-20': { prayers: {} } } }));
+  eq(run('day("2026-12-20").quran'), 0, 'قيمة quran بعد day()');
+});
+t('quran = 5 ما بيتغيرش', () => {
+  importText(JSON.stringify({ days: { '2026-12-20': { quran: 5 } } }));
+  eq(run('day("2026-12-20").quran'), 5);
+});
+t('مفتاح زيادة جوّه prayers بيتشال مع تحذير', () => {
+  const res = importText(JSON.stringify({ days: { '2026-12-20': { prayers: { fajr: 'ontime', foo: true } } } }));
+  eq(res.S.days['2026-12-20'].prayers, { fajr: 'ontime' }, 'اللي فضل من prayers');
+  const m = res.toasts[0] || '';
+  ok(/foo/.test(m), 'اسم المفتاح في التحذير: ' + m);
+  ok(/اتشال/.test(m), 'التحذير بيقول اتشال: ' + m);
+  ok(/اتستورد/.test(m), 'التحذير بيقول باقي البيانات اتستوردت: ' + m);
+});
+t('مفتاح زيادة جوّه adhkar بيتشال', () => {
+  const res = importText(JSON.stringify({ days: { d: { adhkar: { morning: true, night: true } } } }));
+  eq(res.S.days.d.adhkar, { morning: true }, 'اللي فضل من adhkar');
+  ok(/night/.test(res.toasts[0] || ''), 'اسم المفتاح: ' + (res.toasts[0] || ''));
+});
+t('family: عضو مسجّل بيفضل، مفتاح مش عضو بيتشال', () => {
+  const res = importText(JSON.stringify({ family: { members: [{ id: 'm1', name: 'سارة' }], tasks: [] }, days: { d: { family: { m1: true, ghost: true } } } }));
+  eq(res.S.days.d.family, { m1: true }, 'اللي فضل من family');
+  ok(/ghost/.test(res.toasts[0] || ''), 'اسم المفتاح: ' + (res.toasts[0] || ''));
+});
+t('family من غير قايمة أعضاء: المفاتيح بتتساب زي ما هي', () => {
+  const res = importText(JSON.stringify({ days: { d: { family: { m1: true } } } }));
+  eq(res.S.days.d.family, { m1: true });
+});
+t('نسخة نضيفة: نفس رسالة النجاح القديمة من غير تحذير', () => {
+  const res = importText(JSON.stringify({ days: { '2026-12-20': { prayers: { fajr: 'ontime' }, adhkar: { morning: true } } } }));
+  eq(res.toasts, ['اتستورد 1 يوم']);
+});
+t('مفتاح زيادة في أكتر من يوم: كلهم في التحذير', () => {
+  const res = importText(JSON.stringify({ days: { d1: { prayers: { aa: true } }, d2: { prayers: { bb: true } } } }));
+  const m = res.toasts[0] || '';
+  ok(/aa/.test(m) && /bb/.test(m), 'المفاتيح: ' + m);
+  ok(/اتشال 2/.test(m), 'العدد: ' + m);
+});
+t('مفتاح زيادة مش بيمنع الاستيراد', () => {
+  const res = importText(JSON.stringify({ days: { '2026-12-20': { prayers: { zzz: true } } } }));
+  eq(run('saves'), 1, 'save');
+  eq(Object.keys(res.S.days), ['2026-12-20'], 'الأيام');
+});
+
+t('مفتاح زيادة على مستوى اليوم نفسه بيتشال مع تحذير', () => {
+  const res = importText(JSON.stringify({ days: { '2026-12-20': { quran: 3, note: 'hi' } } }));
+  eq(Object.keys(res.S.days['2026-12-20']).sort(), ['quran'], 'حقول اليوم الباقية');
+  eq(res.S.days['2026-12-20'].quran, 3, 'قيمة quran اتحفظت');
+  const m = res.toasts[0] || '';
+  ok(/note/.test(m), 'اسم المفتاح: ' + m);
+  ok(/حقول اليوم/.test(m), 'بيقول إنه على مستوى اليوم: ' + m);
+  ok(/اتشال/.test(m) && /اتستورد/.test(m), 'التحذير كامل: ' + m);
+});
+t('حقل يوم معروف ما بيتشالش (quran · tasks · reading)', () => {
+  const res = importText(JSON.stringify({ days: { d: { quran: 2, tasks: [], reading: { unit: 'pages', amount: 4 } } } }));
+  eq(Object.keys(res.S.days.d).sort(), ['quran', 'reading', 'tasks'], 'الحقول');
+  eq(res.toasts, ['اتستورد 1 يوم'], 'مفيش تحذير');
+});
+t('التحذير عربي مش مسار إنجليزي', () => {
+  const res = importText(JSON.stringify({ days: { '2026-12-20': { prayers: { foo: true } } } }));
+  const m = res.toasts[0] || '';
+  ok(/الصلوات/.test(m), 'اسم الحقل بالعربي: ' + m);
+  eq(/days\./.test(m), false, 'لسه فيه مسار إنجليزي: ' + m);
+  ok(/2026-12-20/.test(m), 'التاريخ موجود: ' + m);
+});
+t('حقل يوم زيادة + مفتاح جوّه prayers: الاتنين في تحذير واحد', () => {
+  const res = importText(JSON.stringify({ days: { d: { quran: 1, note: 'x', adhkar: { night: true } } } }));
+  const m = res.toasts[0] || '';
+  ok(/note/.test(m) && /night/.test(m), 'الاتنين: ' + m);
+  ok(/اتشال 2/.test(m), 'العدد: ' + m);
 });
 
 console.log('\n' + (fail === 0 ? 'النتيجة: ' + pass + '/' + (pass + fail) + ' ناجح ✓' : 'النتيجة: ' + pass + ' ناجح · ' + fail + ' فاشل ✗'));
