@@ -2584,7 +2584,16 @@ html,body{overscroll-behavior:none}
   }
 
   // الإحداثيات بتتحسب منها المواقيت — أي رقم بره المدى بيكسرها.
-  var RANGES = { lat: [-90, 90], lon: [-180, 180] };
+  var RANGES = { lat: [-90, 90], lon: [-180, 180], preAlert: [0, 60] };
+  // الإزاحات بالدقايق: سالب مسموح للـoffsets (تقديم/تأخير)، والإقامة مش بالسالب.
+  var NESTED_RANGES = { offsets: [-60, 60], iqama: [0, 60] };
+  // شكل اليوم الواحد — نفس اللي بيتملى في day(). الأيام مش في DEFAULTS عشان clone(DEFAULTS) ما يعملش يوم وهمي.
+  var DAY_SHAPE = {
+    prayers: {}, quran: 0, tasks: [],
+    workout: { on: false, type: '' },
+    reading: { unit: '', amount: 0 },
+    family: {}, fasting: { fasted: false, type: '' }, adhkar: {}
+  };
   function inRange(k, v) {
     var r = RANGES[k];
     if (!r) return true;
@@ -2599,6 +2608,7 @@ html,body{overscroll-behavior:none}
     for (var d = 0; d < dayKeys.length; d++) {
       var day = p.days[dayKeys[d]];
       if (!day || typeof day !== 'object' || Array.isArray(day)) return { ok: false, reason: 'days.' + dayKeys[d] };
+      if (!typeOk(DAY_SHAPE, day)) return { ok: false, reason: 'days.' + dayKeys[d] };
     }
     var clean = {};
     var keys = Object.keys(p);
@@ -2620,6 +2630,16 @@ html,body{overscroll-behavior:none}
         if (Object.prototype.hasOwnProperty.call(DEFAULTS.settings, sk)) {
           if (!typeOk(DEFAULTS.settings[sk], p.settings[sk])) return { ok: false, reason: 'settings.' + sk };
           if (!inRange(sk, p.settings[sk])) return { ok: false, reason: 'settings.' + sk };
+          var nr = NESTED_RANGES[sk];
+          if (nr) {
+            var subKeys = Object.keys(p.settings[sk]);
+            for (var q = 0; q < subKeys.length; q++) {
+              var v = p.settings[sk][subKeys[q]];
+              if (typeof v !== 'number' || !isFinite(v) || v < nr[0] || v > nr[1]) {
+                return { ok: false, reason: 'settings.' + sk + '.' + subKeys[q] };
+              }
+            }
+          }
         }
         st[sk] = p.settings[sk];
       }
