@@ -2578,7 +2578,10 @@ html,body{overscroll-behavior:none}
 
   // مطابقة شكل متداخلة: want هو الشكل الافتراضي، got هو اللي جاي من الملف.
   // رقم لازم يكون رقم حقيقي (مش NaN ولا نص)، ومصفوفة لازم تكون مصفوفة، وهكذا.
-  function typeOk(want, got) {
+  // allowNull: في الأيام بس — null معناها «مش متحدد»، وday() بتملا الافتراضي.
+  // في الإعدادات ممنوعة، لأن lat/lon مفيش حاجة بتصلّحهم والمواقيت بتتحسب منهم.
+  function typeOk(want, got, allowNull) {
+    if (allowNull && (got === null || got === undefined)) return true;
     if (want === null) return true;
     if (Array.isArray(want)) return Array.isArray(got);
     if (typeof want === 'number') return typeof got === 'number' && isFinite(got);
@@ -2587,7 +2590,7 @@ html,body{overscroll-behavior:none}
       var keys = Object.keys(got);
       for (var i = 0; i < keys.length; i++) {
         if (unsafeKey(keys[i])) continue;
-        if (Object.prototype.hasOwnProperty.call(want, keys[i]) && !typeOk(want[keys[i]], got[keys[i]])) return false;
+        if (Object.prototype.hasOwnProperty.call(want, keys[i]) && !typeOk(want[keys[i]], got[keys[i]], allowNull)) return false;
       }
       return true;
     }
@@ -2619,14 +2622,15 @@ html,body{overscroll-behavior:none}
     for (var d = 0; d < dayKeys.length; d++) {
       var day = p.days[dayKeys[d]];
       if (!day || typeof day !== 'object' || Array.isArray(day)) return { ok: false, reason: 'days.' + dayKeys[d] };
-      if (!typeOk(DAY_SHAPE, day)) return { ok: false, reason: 'days.' + dayKeys[d] };
+      if (!typeOk(DAY_SHAPE, day, true)) return { ok: false, reason: 'days.' + dayKeys[d] };
     }
     var clean = {};
     var keys = Object.keys(p);
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
       if (unsafeKey(k)) continue;
-      if (Object.prototype.hasOwnProperty.call(DEFAULTS, k) && !typeOk(DEFAULTS[k], p[k])) {
+      // settings بيتفحص في اللوب المخصص تحت — عشان السبب يطلع باسم الحقل بالظبط.
+      if (k !== 'settings' && Object.prototype.hasOwnProperty.call(DEFAULTS, k) && !typeOk(DEFAULTS[k], p[k])) {
         return { ok: false, reason: k };
       }
       clean[k] = p[k];
