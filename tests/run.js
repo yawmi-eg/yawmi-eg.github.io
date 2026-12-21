@@ -87,6 +87,8 @@ try {
     extractVarObject('RANGES'),
     extractVarObject('NESTED_RANGES'),
     extractVarObject('DAY_SHAPE'),
+    extractVarObject('TAFSIR_SOURCE'),
+    (html.match(/var TAFSIR_PIN = '[^']*';/) || [''])[0],
     extractOptional('inRange'),
     extractFunction('validateBackup'),
     extractFunction('applyBackup'),
@@ -283,6 +285,45 @@ t('ومصدَّرين عبر window.YawmiExtraViews', () => {
   ok(/window\.YawmiExtraViews\s*=/.test(html), 'مفيش تصدير');
   const m = html.match(/window\.YawmiExtraViews\s*=\s*\{([\s\S]*?)\};/);
   ok(m && /adhkarm/.test(m[1]) && /adhkare/.test(m[1]), 'adhkarm/adhkare مش مصدّرين');
+});
+
+// ---------- ٨) DIP: مصدر واحد للتفسير ----------
+console.log('\n٨) DIP: كل روابط التفسير من مكان واحد (YAWMI-DIP-001)');
+function tafsirBlock() {
+  const i = html.indexOf('var TAFSIR_SOURCE = {');
+  if (i < 0) return null;
+  const open = html.indexOf('{', i);
+  const close = matchBrace(html, open);
+  return close < 0 ? null : html.slice(i, close + 1);
+}
+const tb = tafsirBlock();
+t('مصدر التفسير موجود', () => ok(tb, 'مفيش TAFSIR_SOURCE'));
+t('مفيش أي رابط تفسير برّه المصدر', () => {
+  ok(tb, 'مفيش TAFSIR_SOURCE');
+  const outside = html.replace(tb, '');
+  eq(outside.includes('cdn.jsdelivr.net'), false, 'jsdelivr برّه المصدر');
+  eq(outside.includes('api.alquran.cloud'), false, 'alquran.cloud برّه المصدر');
+  eq(outside.includes('api.quran.com'), false, 'quran.com برّه المصدر');
+});
+t('رابط الآية من spa مثبّت على نفس الcommit', () => {
+  eq(run("TAFSIR_SOURCE.ayah({kind:'spa', ed:'ar-tafsir-ibn-kathir'}, 2, 255)"),
+    'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir/ar-tafsir-ibn-kathir/2/255.json');
+});
+t('رابط الآية من cloud', () => {
+  eq(run("TAFSIR_SOURCE.ayah({kind:'cloud', ed:'ar.muyassar'}, 2, 255)"),
+    'https://api.alquran.cloud/v1/ayah/2:255/ar.muyassar');
+});
+t('رابط السورة من spa', () => {
+  eq(run("TAFSIR_SOURCE.surah({kind:'spa', ed:'ar-tafsir-al-tabari'}, 18)"),
+    'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir/ar-tafsir-al-tabari/18.json');
+});
+t('رابط السورة من cloud', () => {
+  eq(run("TAFSIR_SOURCE.surah({kind:'cloud', ed:'ar.qurtubi'}, 18)"),
+    'https://api.alquran.cloud/v1/surah/18/ar.qurtubi');
+});
+t('رابط كلمات الآية', () => {
+  eq(run("TAFSIR_SOURCE.words('2:255')"),
+    'https://api.quran.com/api/v4/verses/by_key/2:255?words=true&word_fields=transliteration,root,lemma&language=ar');
 });
 
 console.log('\n' + (fail === 0 ? 'النتيجة: ' + pass + '/' + (pass + fail) + ' ناجح ✓' : 'النتيجة: ' + pass + ' ناجح · ' + fail + ' فاشل ✗'));
