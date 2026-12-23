@@ -1966,7 +1966,7 @@ html,body{overscroll-behavior:none}
     var f = (S && S.settings && S.settings.fontScale) || 1;
     document.documentElement.style.setProperty('--rscale', f);
   }
-  function hijriTxt(k) { return C.hijri(C.addDays(k, (S.settings.hijriAdj || 0))); }
+  function hijriTxt(k) { return C.hijri(C.addDays(k, (S.settings.hijriAdj || 0))).replace(/ هـ$/, '\u00A0هـ'); }
 
   function renderNet() {
     var el = document.getElementById('netbar');
