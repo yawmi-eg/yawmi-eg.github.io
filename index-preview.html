@@ -785,16 +785,16 @@ html,body{overscroll-behavior:none}
   /* ---------- formatting ---------- */
   var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   function ar(x) {
-    if (x === null || x === undefined || x === '') return 'غير متاح';
+    if (x === null || x === undefined || x === '') return 'مفيش';
     return String(x).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
   }
   function arNum(x, dec) {
-    if (x === null || x === undefined || isNaN(x)) return 'غير متاح';
+    if (x === null || x === undefined || isNaN(x)) return 'مفيش';
     var v = dec ? Number(x).toFixed(dec) : String(Math.round(Number(x)));
     return ar(v).replace('.', '٫');
   }
   function clock(ms) {
-    if (!ms) return 'غير متاح';
+    if (!ms) return 'مفيش';
     return new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: TZ })
       .format(new Date(ms)).replace(/\u200f/g, '');
   }
@@ -2154,7 +2154,7 @@ html,body{overscroll-behavior:none}
       tomorrowCard() +
       '<div class="card statcard">' +
       '<div class="scol"><b>' + C.ar(ontimeToday) + ' من ٥</b><span>في وقتها النهاردة</span><div class="dots">' + dots + '</div></div>' +
-      '<div class="scol"><b>' + (p3 ? C.ar(p3.pct) + '٪' : 'غير متاح') + '</b><span>آخر ٣ أيام</span></div>' +
+      '<div class="scol"><b>' + (p3 ? C.ar(p3.pct) + '٪' : 'مفيش تسجيل') + '</b><span>آخر ٣ أيام</span></div>' +
       '<div class="scol"><b>' + (p7 ? C.ar(p7.pct) + '٪' : 'مفيش تسجيل') + '</b><span>آخر ٧ أيام</span></div>' +
       '</div>';
 
@@ -2433,7 +2433,7 @@ html,body{overscroll-behavior:none}
 
   /* ---------- report ---------- */
   function deltaHtml(cur, prev, unit, goodUp) {
-    if (prev === null || prev === undefined) return '<span class="d flat">غير متاح</span>';
+    if (prev === null || prev === undefined) return '<span class="d flat">مفيش مقارنة</span>';
     var d = Math.round((cur - prev) * 10) / 10;
     if (Math.abs(d) < 0.05) return '<span class="d flat">ثابت</span>';
     var up = d > 0, cls = (up === goodUp) ? 'up' : 'down';
