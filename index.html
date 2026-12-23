@@ -186,7 +186,7 @@ main{flex:1 1 auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom));d
 .btn.block{width:100%;display:block}
 .btn:disabled{opacity:.45}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
-.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--ink2)}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;font-size:13px;font-weight:700;color:var(--ink2)}
 .pill.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .stepper{display:flex;align-items:center;gap:10px;justify-content:center}
 .stepper button{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:20px;font-weight:700;color:var(--gold);line-height:1}
@@ -569,7 +569,7 @@ html,body{overscroll-behavior:none}
 .top{background:rgba(255,251,235,.96);border-bottom:0;padding:12px 16px 6px;gap:10px;align-items:center}
 .hdr-brand{flex:1 1 auto;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:flex-end;gap:0}
 .hdr-brand .b{font-family:'Noto Naskh Arabic','Noto Sans Arabic',serif;font-size:27px;font-weight:700;line-height:1.2;color:var(--ink)}
-.hdr-sub{font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;direction:rtl}
+.hdr-sub{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;direction:rtl}
 .citypill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:15px;font-weight:700;color:var(--ink);box-shadow:0 1px 2px rgba(120,90,40,.05);white-space:nowrap}
 .citypill svg{width:15px;height:15px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .citypill .pin{stroke:#B45309}
@@ -1973,7 +1973,7 @@ html,body{overscroll-behavior:none}
     var chip = document.getElementById('cycleChip');
     var city = String(S.settings.city || '').trim();
     chip.innerHTML = '<svg class="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>' +
-      '<span class="cp"><b>' + esc(city || 'القاهرة') + '</b><small>تغيير المدينة</small></span>' +
+      '<span class="cp"><b>' + esc(city || 'القاهرة') + '</b><small>تغيير</small></span>' +
       '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
   }
   function renderCountdown() {
@@ -2173,7 +2173,7 @@ html,body{overscroll-behavior:none}
   }
 
   function taskRows(d, k) {
-    if (!d.tasks.length) return '<div class="empty">مفيش مهام لسه — اكتب أهم حاجة النهارده.</div>';
+    if (!d.tasks.length) return '<div class="empty">مفيش مهام لسه. اكتب أهم حاجة النهارده.</div>';
     return d.tasks.map(function (x, i) {
       return '<div class="task' + (x.done ? ' done' : '') + '">' +
         '<button class="box" data-act="taskdone:' + i + '">✓</button>' +
