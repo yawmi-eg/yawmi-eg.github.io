@@ -136,7 +136,7 @@ main{flex:1 1 auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom));d
 .card-h h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.1px}
 .card-h .sub{font-size:11px;color:var(--muted);font-weight:600}
 .sec-title{font-size:12px;font-weight:700;color:var(--muted);margin:2px 2px -4px;display:flex;justify-content:space-between;align-items:center}
-.hint{font-size:11px;color:var(--muted);line-height:1.6}
+.hint{font-size:11.5px;color:#475569;line-height:1.6}
 .empty{font-size:12px;color:var(--muted);text-align:center;padding:14px 8px;line-height:1.7}
 .divider{height:1px;background:var(--line);margin:10px -14px}
 
@@ -151,7 +151,8 @@ main{flex:1 1 auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom));d
 .pacts{margin-inline-start:auto;display:flex;gap:5px;flex:0 0 auto}
 .pbtn{
   border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px;
-  font-size:11px;font-weight:700;color:var(--muted);transition:.15s;white-space:nowrap;
+  min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#475569;transition:.15s;white-space:nowrap;
 }
 .pbtn.on-time{background:var(--good-soft);border-color:#CBE0CF;color:var(--good)}
 .pbtn.on-late{background:#FBF0DC;border-color:#EBD9B4;color:var(--warn)}
@@ -336,6 +337,7 @@ main{padding-top:12px}
 /* segmented control */
 .seg{display:flex;background:#F3EAD7;border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1 1 0;border-radius:11px;padding:8px 4px;min-height:44px;font-size:13px;font-weight:700;color:#4A4234}
+#view input[type="number"]{min-height:44px}
 .seg button.on{background:#fff;color:var(--gold);box-shadow:0 1px 3px rgba(80,62,30,.12)}
 
 /* misc */
@@ -343,7 +345,7 @@ main{padding-top:12px}
 .xbtn:active{background:#F6F0E2}
 .tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#F3EAD7;color:#7A6A4C}
 .tag.ok{background:var(--good-soft);color:var(--good)}
-.backbar{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+.backbar{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#475569;padding:4px 0;min-height:44px;min-width:44px}
 .wstrip.dense .wd{padding:5px 1px}
 .wstrip.dense .wd .pd i{width:7px;height:4px}
 .wd .pd i.qd{background:#D9A08D}
@@ -363,7 +365,7 @@ main{padding-top:12px}
 .adh-t{font-size:13px;line-height:1.7;font-weight:600}
 .tasbih{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;padding:18px;border-radius:18px;background:linear-gradient(180deg,#FFF9EC,#F7EBD2);border:1px solid var(--gold-soft)}
 .tasbih span{font-size:44px;font-weight:800;color:var(--gold);line-height:1}
-.tasbih small{font-size:11px;color:var(--muted);font-weight:700}
+.tasbih small{font-size:11.5px;color:#475569;font-weight:700}
 .tasbih:active{transform:scale(.99)}
 
 /* alarm overlay */
