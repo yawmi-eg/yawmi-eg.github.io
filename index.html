@@ -576,7 +576,7 @@ html,body{overscroll-behavior:none}
 .citypill .chev{stroke:#94A3B8;width:14px;height:14px}
 .citypill .cp{display:flex;flex-direction:column;line-height:1.15;text-align:start}
 .citypill .cp b{font-size:15px;font-weight:700;color:var(--ink)}
-.citypill .cp small{font-size:12px;font-weight:600;color:var(--muted)}
+.citypill .cp small{font-size:12px;font-weight:600;color:#475569}
 .menubtn{flex:0 0 auto;width:48px;height:48px;border-radius:16px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:#0F172A;box-shadow:0 1px 2px rgba(120,90,40,.05)}
 .menubtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 
@@ -1973,7 +1973,7 @@ html,body{overscroll-behavior:none}
     var chip = document.getElementById('cycleChip');
     var city = String(S.settings.city || '').trim();
     chip.innerHTML = '<svg class="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>' +
-      '<span class="cp"><b>' + esc(city || 'القاهرة') + '</b><small>غيّر المدينة</small></span>' +
+      '<span class="cp"><b>' + esc(city || 'القاهرة') + '</b><small>تغيير المدينة</small></span>' +
       '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
   }
   function renderCountdown() {
