@@ -168,7 +168,7 @@ main{flex:1 1 auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom));d
 
 /* streak pill */
 .streak{display:inline-flex;align-items:center;gap:5px;background:#FDF3E0;border:1px solid #F0DFB8;color:#9A7326;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
-.streak.zero{background:#F6F2E9;border-color:var(--line);color:var(--muted)}
+.streak.zero{background:#F6F2E9;border-color:var(--line);color:#475569}
 
 /* progress */
 .bar{height:9px;border-radius:999px;background:#F0E8D6;overflow:hidden;position:relative}
@@ -178,9 +178,9 @@ main{flex:1 1 auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom));d
 .barline b{color:var(--ink);font-size:15px;font-weight:800}
 
 /* buttons */
-.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;color:var(--ink2);transition:.15s}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;min-height:44px;font-weight:700;font-size:13px;color:var(--ink2);transition:.15s}
 .btn:active{transform:scale(.97)}
-.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#fff;box-shadow:0 2px 8px rgba(176,138,62,.25)}
+.btn.gold{background:linear-gradient(180deg,#B45309,#8A3E05);border-color:#8A3E05;color:#fff;box-shadow:0 2px 8px rgba(120,70,20,.25)}
 .btn.ghost{background:transparent;border-color:var(--gold-soft);color:var(--gold)}
 .btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
 .btn.block{width:100%;display:block}
@@ -335,7 +335,7 @@ main{padding-top:12px}
 
 /* segmented control */
 .seg{display:flex;background:#F3EAD7;border-radius:14px;padding:4px;gap:4px}
-.seg button{flex:1 1 0;border-radius:11px;padding:8px 4px;font-size:12.5px;font-weight:700;color:#8A7E68}
+.seg button{flex:1 1 0;border-radius:11px;padding:8px 4px;min-height:44px;font-size:13px;font-weight:700;color:#4A4234}
 .seg button.on{background:#fff;color:var(--gold);box-shadow:0 1px 3px rgba(80,62,30,.12)}
 
 /* misc */
@@ -2018,6 +2018,11 @@ html,body{overscroll-behavior:none}
 
   /* ---------- today ---------- */
   /* ---------- today hero (Bilal-style) ---------- */
+  function arDate(key) {
+    var p = String(key).split('-');
+    return C.ar(+p[2]) + '/' + C.ar(+p[1]) + '/' + C.ar(+p[0]);
+  }
+
   function heroParts() {
     var k = tk(), t = times(k), nt = times(C.addDays(k, 1));
     var np = C.nextPrayer(now, S.settings.lat, S.settings.lon, opts());
@@ -2344,7 +2349,8 @@ html,body{overscroll-behavior:none}
       '<div class="card-h"><h2>سجّل وزنك</h2></div>' +
       '<div class="row" style="gap:8px">' +
       '<input id="wInput" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="الوزن بالكجم" value="' + (todayW ? todayW.kg : '') + '" style="flex:1 1 auto;min-width:0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:center;font-weight:700">' +
-      '<input id="wDate" type="date" value="' + k + '" style="border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 8px;font-size:13px">' +
+      '<input id="wDate" type="date" value="' + k + '" style="position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none">' +
+      '<button type="button" class="btn" id="wDateBtn" data-act="wdatepick">' + arDate(k) + '</button>' +
       '<button class="btn gold" data-act="wsave">حفظ</button></div>' +
       '<div class="hint mt10">بتقدر تسجّل قياس كل يوم أو كل كام يوم. الرسم بيوضح آخر ٣٠ يوم.</div>' +
       '</div>' +
@@ -3693,6 +3699,11 @@ document.addEventListener('change', function (e) {
     if (a === 'tab' && parts[1] === 'more') { moreSheet(); document.getElementById('sheetWrap').hidden = false; return; }
     if (a === 'tab') { if (TITLES[parts[1]] && parts[1] !== tab) navStack.push(tab); if (!TITLES[parts[1]]) navStack.length = 0; tab = parts[1]; document.getElementById('sheetWrap').hidden = true; render(); window.scrollTo(0, 0); return; }
     if (a === 'more') { moreSheet(); document.getElementById('sheetWrap').hidden = false; return; }
+    if (a === 'wdatepick') {
+      var di0 = document.getElementById('wDate');
+      if (di0 && di0.showPicker) { try { di0.showPicker(); } catch (e) { di0.click(); } } else if (di0) { di0.click(); }
+      return;
+    }
     if (a === 'tmrtoggle') {
       var tl = document.getElementById('tmrList'), tb = document.getElementById('tmrBtn');
       if (tl) { tl.hidden = !tl.hidden; tb.classList.toggle('open', !tl.hidden); }
@@ -3914,6 +3925,12 @@ document.addEventListener('change', function (e) {
   });
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'impFile' && e.target.files && e.target.files[0]) importData(e.target.files[0]);
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'wDate') {
+      var b = document.getElementById('wDateBtn');
+      if (b) b.textContent = arDate(e.target.value || tk());
+    }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { document.getElementById('sheetWrap').hidden = true; document.getElementById('alarm').hidden = true; }
