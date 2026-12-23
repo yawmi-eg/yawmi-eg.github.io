@@ -604,6 +604,7 @@ html,body{overscroll-behavior:none}
 .pinfo b{font-size:17px;font-weight:800;color:var(--ink);white-space:nowrap}
 .pinfo span{font-size:18px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .prow2.next{background:#FEF3E2;box-shadow:inset -4px 0 0 #B45309}
+.prow2.next .pinfo span{color:#475569}
 .pst{flex:0 0 auto;min-width:92px;height:44px;padding:0 14px;border-radius:15px;border:1.5px dashed #E9DCC3;background:#fff;color:#64748B;font:700 14px/1 'Noto Sans Arabic',sans-serif;transition:.15s}
 .pst .ck{font-style:normal;margin-inline-start:7px;font-weight:800}
 .pst:active{transform:scale(.98)}
@@ -1968,7 +1969,7 @@ html,body{overscroll-behavior:none}
 
   function renderHeader() {
     var k = tk();
-    document.getElementById('hdrSub').textContent = C.weekday(k) + ' ' + C.gregShort(k) + ' · ' + hijriTxt(k);
+    document.getElementById('hdrSub').textContent = C.weekday(k) + ' ' + C.gregShort(k) + '، ' + hijriTxt(k);
     var chip = document.getElementById('cycleChip');
     var city = String(S.settings.city || '').trim();
     chip.innerHTML = '<svg class="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>' +
