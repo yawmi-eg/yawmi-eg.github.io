@@ -83,7 +83,7 @@
 
 
 
-:root{--fs-sm:14px;--fs-md:15px;--fs-lg:17px;--fs-xl:19px;--pad-card:10px;--row-h:48px;--gap:8px;}
+:root{--fs-sm:15px;--fs-md:16px;--fs-lg:18px;--fs-xl:22px;--pad-card:10px;--row-h:48px;--gap:8px;}
 :root{
   --cream:#FFFBEB; --card:#FFFFFF; --ink:#0F172A; --ink2:#1E293B; --muted:#64748B;
   --gold:#B45309; --gold2:#D97706; --gold-soft:#F6E7D2; --line:#F5EBD8;
@@ -587,7 +587,9 @@ html,body{overscroll-behavior:none}
 .hero2 .hl{font-size:var(--fs-sm);font-weight:600;color:#B45309;margin-bottom:1px}
 .hero2 .hpn{font-size:var(--fs-md);font-weight:600;color:var(--ink);line-height:1.15;letter-spacing:-.5px}
 .hero2 .htime{font-size:var(--fs-sm);font-weight:600;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
-.hero2 .hleft{font-size:var(--fs-sm);font-weight:600;color:#B45309;margin-top:0;white-space:nowrap}
+.hero2 .hbig{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.hero2 .hbig span{font-size:var(--fs-sm);font-weight:600;color:#B45309}
+.hero2 .hbig b{font-size:42px;line-height:.95;font-weight:600;color:#B45309;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .hero2 .hiq{font-size:var(--fs-sm);font-weight:600;color:#B45309;background:var(--cream);border-radius:999px;padding:1px 6px;margin-top:1px}
 .hero2 .ring{position:relative;width:44px;height:44px;flex:0 0 auto}
 .hero2 .ring svg{width:44px;height:44px;transform:rotate(-90deg)}
@@ -614,6 +616,13 @@ html,body{overscroll-behavior:none}
 .pst.on.s-jamaa{background:#15803D;border-color:#15803D}
 .pst.on.s-late{background:#BE8C2E;border-color:#BE8C2E}
 .pst.on.s-qada{background:#B06A52;border-color:#B06A52}
+.pstate{flex:0 0 auto;font-size:var(--fs-sm);font-weight:600;color:#94A3B8;background:transparent;border:0;border-radius:999px;padding:6px 2px;white-space:nowrap}
+.pstate.on{padding:6px 13px}
+.pstate.on{color:#fff;background:#15803D;border-color:#15803D}
+.pstate.on.s-ontime{background:#15803D;border-color:#15803D}
+.pstate.on.s-late{background:#BE8C2E;border-color:#BE8C2E}
+.pstate.on.s-qada{background:#B06A52;border-color:#B06A52}
+.qbtn{flex:0 0 auto;width:24px;height:24px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--muted);font:600 13px Cairo;line-height:1;padding:0}
 .hintline{font-size:var(--fs-sm);font-weight:600;color:var(--muted);text-align:center;line-height:1.35;padding:0 6px;margin-top:-2px}
 
 .nextday{padding:0;overflow:hidden}
@@ -2003,11 +2012,29 @@ html,body{overscroll-behavior:none}
   /* ---------- prayer row ---------- */
   function prayerRow(p, t, st, isNext, key) {
     var lbl = st ? C.STATE_AR[st] : 'سجّل';
-    return '<div class="prow2' + (isNext ? ' next' : '') + '">' +
+    return '<div class="prow2' + (isNext ? ' next' : '') + '" data-act="prayopen:' + p + '">' +
       '<div class="pinfo"><b>' + C.PRAYER_AR[p] + '</b><span>' + C.clock(t[p]) + '</span></div>' +
-      '<button class="pst' + (st ? ' on s-' + st : '') + '" data-act="prayopen:' + p + '">' + lbl +
-      (st ? '<span class="ck">✓</span>' : '') + '</button></div>';
+      '<span class="pstate' + (st ? ' on s-' + st : '') + '">' + lbl + (st ? ' ✓' : '') + '</span></div>';
   }
+  function infoText(k) {
+    if (k === 'adherence') {
+      var p7 = C.prayerWindow(S.days, tk(), 7, now, S.settings.lat, S.settings.lon, S.pauses, opts());
+      if (!p7) return 'لسه مفيش تسجيل في آخر 7 أيام.';
+      return 'آخر 7 أيام: ' + C.ar(p7.ontime) + ' في وقتها · ' + C.ar(p7.late) + ' متأخرة · ' + C.ar(p7.qada) +
+        ' قضاء · ' + C.ar(p7.missed) + ' فايتة.\nالنسبة محسوبة على 5 صلوات × أيام الأسبوع، وأيام الإيقاف مش محسوبة.';
+    }
+    if (k === 'fasting') return 'الاثنين والخميس وعرفة وعاشوراء بتتعرف لوحدها من التاريخ الهجري.\nمفيش أي حكم شرعي هنا، ده تسجيل بس.';
+    return '';
+  }
+  function showInfo(k) {
+    var title = k === 'adherence' ? 'الالتزام' : 'صيام';
+    document.getElementById('sheetBody').innerHTML = '<h3>' + title + '</h3>' +
+      '<div class="hint" style="font-size:var(--fs-md);line-height:1.8;padding:2px 2px 12px">' +
+      esc(infoText(k)).replace(/\n/g, '<br>') + '</div>' +
+      '<button class="mrow" data-act="sclose"><span>تمام</span></button>';
+    document.getElementById('sheetWrap').hidden = false;
+  }
+
   function praySheet(p) {
     var st = day(tk()).prayers[p];
     var rows = C.STATES.map(function (s2) {
@@ -2073,6 +2100,12 @@ html,body{overscroll-behavior:none}
     return at ? 'الإقامة ' + C.clock(at) : '';
   }
 
+  function hmLeft(at) {
+    var mins = Math.max(0, Math.round((at - Date.now()) / 60000));
+    var hh = Math.floor(mins / 60), mm = mins % 60;
+    return C.ar(hh + ':' + (mm < 10 ? '0' + mm : mm));
+  }
+
   function heroCard() {
     var h = heroParts(), C_ = 2 * Math.PI * 52;
     var mins = Math.max(0, Math.round((h.np.at - now) / 60000));
@@ -2085,7 +2118,7 @@ html,body{overscroll-behavior:none}
       '<div class="hl">الصلاة القادمة</div>' +
       '<div class="hpn">' + C.PRAYER_AR[h.np.key] + '</div>' +
       '<div class="htime">' + C.clock(h.np.at) + '</div>' +
-      '<div class="hleft" id="heroLeft">' + left + '</div>' +
+      '<div class="hbig"><span>باقي</span><b id="heroLeft">' + hmLeft(h.np.at) + '</b></div>' +
       '<div class="hiq" id="heroIqama"' + (iq ? '' : ' style="display:none"') + '>' + esc(iq) + '</div>' +
       '</div>' +
       '<div class="ring"><svg viewBox="0 0 120 120">' +
@@ -2114,7 +2147,7 @@ html,body{overscroll-behavior:none}
     var h = heroParts(), C_ = 2 * Math.PI * 52;
     var mins = Math.max(0, Math.round((h.np.at - now) / 60000));
     var hh = Math.floor(mins / 60), mm = mins % 60;
-    el.textContent = hh > 0 ? ('باقي ' + (hh === 1 ? 'ساعة' : hh + ' ساعات') + ' و' + mm + ' دقيقة') : ('باقي ' + mm + ' دقيقة');
+    el.textContent = C.ar(hh + ':' + (mm < 10 ? '0' + mm : mm));
     var iq = document.getElementById('heroIqama');
     if (iq) { var line = iqamaLine(); iq.textContent = line; iq.style.display = line ? '' : 'none'; }
     var rg = document.getElementById('heroRing');
@@ -2152,7 +2185,6 @@ html,body{overscroll-behavior:none}
 
     html += '<div class="sechead"><h2>صلوات النهاردة</h2><span class="cnt">' + setToday + ' من 5</span></div>' +
       '<div class="card praycard"><div class="plist">' + prayerList(k) + '</div></div>' +
-      '<div class="hintline">دوس على أي صلاة وسجّل حالتها: جماعة أو في وقتها أو قضاء</div>' +
       tomorrowCard() +
       '<div class="card"><div class="card-h"><h2>الالتزام</h2><span class="sub">مقارنة بالفترة اللي فاتت</span></div><div class="statcard">' +
       '<div class="scol"><b>' + C.ar(ontimeToday) + ' من 5</b><span>في وقتها النهاردة</span><div class="dots">' + dots + '</div></div>' +
@@ -2225,19 +2257,17 @@ html,body{overscroll-behavior:none}
       '</div>' +
 
       '<div class="card">' +
-      '<div class="card-h"><h2>الالتزام</h2><span class="sub">مقارنة بالفترة اللي فاتت</span></div>' +
+      '<div class="card-h"><h2>الالتزام</h2><span class="sub">مقارنة بالفترة اللي فاتت</span><button class="qbtn" data-act="info:adherence">؟</button></div>' +
       '<div class="stats">' +
       '<div class="stat' + (p7 && p7.pct >= 70 ? ' good' : '') + '"><div class="v">' + (p7 ? C.ar(p7.pct) + '٪' : 'مفيش تسجيل') + '</div><div class="l">آخر 7 أيام</div></div>' +
       '<div class="stat' + (p30 && p30.pct >= 70 ? ' good' : '') + '"><div class="v">' + (p30 ? C.ar(p30.pct) + '٪' : 'مفيش تسجيل') + '</div><div class="l">آخر 30 يوم</div></div>' +
       '<div class="stat"><div class="v">' + (p30 ? C.ar(p30.jamaa) : 'مفيش تسجيل') + '</div><div class="l">جماعة (30 يوم)</div></div>' +
       '</div>' +
-      '<div class="hint mt10">' + (p7 ? 'آخر 7 أيام: ' + C.ar(p7.ontime) + ' في وقتها · ' + C.ar(p7.late) + ' متأخرة · ' + C.ar(p7.qada) + ' قضاء · ' + C.ar(p7.missed) + ' فايتة.' : 'لسه مفيش تسجيل.') + '</div>' +
       '</div>' +
 
       '<div class="card">' +
-      '<div class="card-h"><h2>صيام</h2><span class="sub">' + C.ar(fs.month) + ' يوم الشهر ده · ' + C.ar(fs.total) + ' المجموع</span></div>' +
+      '<div class="card-h"><h2>صيام</h2><span class="sub">' + C.ar(fs.month) + ' يوم الشهر ده · ' + C.ar(fs.total) + ' المجموع</span><button class="qbtn" data-act="info:fasting">؟</button></div>' +
       fastLine + ramadan +
-      '<div class="hint mt10">الاثنين والخميس وعرفة وعاشوراء بتتعرف لوحدها من التاريخ الهجري. مفيش أي حكم شرعي هنا، ده تسجيل بس.</div>' +
       '</div>' +
 
       '<div class="card">' +
@@ -3286,6 +3316,21 @@ function prayerScheduleList(days) {
   out.sort(function (a, b) { return a.t - b.t; });
   return out;
 }
+function prayerRowsList(days) {
+  var out = [], o = opts(), lat = S.settings.lat, lon = S.settings.lon;
+  for (var i = 0; i < (days || 8); i++) {
+    var k = C.addDays(tk(), i);
+    var t = C.prayerTimes(k, lat, lon, o);
+    if (!t) continue;
+    if (t.fajr) out.push({ n: C.PRAYER_AR.fajr, t: t.fajr, p: 'fajr' });
+    if (t.sunrise) out.push({ n: 'الشروق', t: t.sunrise, p: 'sunrise' });
+    ['dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (q) {
+      if (t[q]) out.push({ n: C.PRAYER_AR[q], t: t[q], p: q });
+    });
+  }
+  out.sort(function (a, b) { return a.t - b.t; });
+  return out;
+}
 function adhanNativeConfig() {
   var o = {};
   C.PRAYERS.forEach(function (p) {
@@ -3297,7 +3342,7 @@ function adhanNativeConfig() {
 function pushPrayerSchedule() {
   if (!(window.YawmiNative && window.YawmiNative.setPrayerSchedule)) return;
   try {
-    window.YawmiNative.setPrayerSchedule(JSON.stringify({ items: prayerScheduleList(8), at: Date.now(), adhan: adhanNativeConfig(), city: String(S.settings.city || '').trim(), hijri: hijriTxt(tk()) }));
+    window.YawmiNative.setPrayerSchedule(JSON.stringify({ items: prayerScheduleList(8), at: Date.now(), adhan: adhanNativeConfig(), rows: prayerRowsList(8), city: String(S.settings.city || '').trim(), hijri: hijriTxt(tk()) }));
   } catch (e) { }
 }
 
@@ -3769,6 +3814,7 @@ document.addEventListener('change', function (e) {
       return;
     }
     if (a === 'prayopen') { praySheet(parts[1]); return; }
+    if (a === 'info') { showInfo(parts[1]); return; }
     if (a === 'sclose') { document.getElementById('sheetWrap').hidden = true; return; }
     if (a === 'pray') {
       var p = parts[1], st = parts[2];
