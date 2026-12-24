@@ -3198,8 +3198,8 @@ body::before{
       '<div class="card-h"><h2>السبحة</h2><span class="sub">الهدف ' + C.ar(t.target) + '</span></div>' +
       '<button class="tasbih" data-act="tasbih"><span>' + C.ar(t.count) + '</span><small>دوس للتسبيح</small></button>' +
       '<div class="pills mt10" style="justify-content:center">' +
-      '<button class="pill' + (t.target === 33 ? ' on' : '') + '" data-act="tgoal:33">33</button>' +
-      '<button class="pill' + (t.target === 100 ? ' on' : '') + '" data-act="tgoal:100">100</button>' +
+      '<button class="pill' + (t.target === 33 ? ' on' : '') + '" data-act="tgoal:33">' + C.ar(33) + '</button>' +
+      '<button class="pill' + (t.target === 100 ? ' on' : '') + '" data-act="tgoal:100">' + C.ar(100) + '</button>' +
       '<button class="pill" data-act="treset">تصفير</button></div>' +
       '<div class="bar mt10"><i style="width:' + Math.min(100, Math.round(t.count * 100 / t.target)) + '%"></i></div>' +
       '</div>' +
@@ -3213,7 +3213,7 @@ body::before{
       list('e') +
       '<button class="btn ' + (d.adhkar.evening ? 'ghost' : 'gold') + ' block mt10" data-act="adhdone:evening">' + (d.adhkar.evening ? 'ألغِ علامة المساء' : 'خلصت أذكار المساء') + '</button>' +
       '</div>' +
-      '<button class="btn gold block" data-act="tab:adhkarfull">حصن المسلم كامل (132 باب)</button>' +
+      '<button class="btn gold block" data-act="tab:adhkarfull">حصن المسلم كامل (' + C.ar(132) + ' باب)</button>' +
       '<div class="card tight"><div class="hint">الأذكار دي مختصرة ومش بديل عن الورد الكامل. الأعداد على حد علمي من السنة، ولو عندك ورد من شيخك التزم بيه.</div></div>';
   }
 
