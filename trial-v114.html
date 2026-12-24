@@ -3297,7 +3297,7 @@ function adhanNativeConfig() {
 function pushPrayerSchedule() {
   if (!(window.YawmiNative && window.YawmiNative.setPrayerSchedule)) return;
   try {
-    window.YawmiNative.setPrayerSchedule(JSON.stringify({ items: prayerScheduleList(8), at: Date.now(), adhan: adhanNativeConfig() }));
+    window.YawmiNative.setPrayerSchedule(JSON.stringify({ items: prayerScheduleList(8), at: Date.now(), adhan: adhanNativeConfig(), city: String(S.settings.city || '').trim(), hijri: hijriTxt(tk()) }));
   } catch (e) { }
 }
 
