@@ -132,7 +132,9 @@ main{flex:1 1 auto;padding:8px 12px calc(56px + env(safe-area-inset-bottom));dis
 
 /* ---------- أرقام أوضح: أكبر وأتقل وزن ---------- */
 .pinfo span,.hero2 .htime,.hero .hclock,.stat .v,.scol b,.barline b,.cd-r,.tm,.num,.dnum{font-weight:700;letter-spacing:.4px}
-.pinfo span,.hero2 .htime{font-size:17px}
+.pinfo span{font-size:22px;font-weight:700;letter-spacing:.3px}
+.pinfo b{font-size:17px}
+.hero2 .htime{font-size:17px}
 .stat .v,.scol b,.barline b{font-size:17px}
 .hero2 .hbig b{font-size:40px;font-weight:700;letter-spacing:.3px}
 .hint{font-size:var(--fs-sm);color:#475569;line-height:1.6}
@@ -612,8 +614,8 @@ html,body{overscroll-behavior:none}
 .prow2{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 8px;border-bottom:1px solid var(--line);min-height:var(--row-h)}
 .prow2:last-child{border-bottom:0}
 .pinfo{display:flex;align-items:baseline;gap:9px;min-width:0}
-.pinfo b{font-size:var(--fs-sm);font-weight:600;color:var(--ink);white-space:nowrap}
-.pinfo span{font-size:var(--fs-sm);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pinfo b{font-weight:600;color:var(--ink);white-space:nowrap}
+.pinfo span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .prow2.next{background:#FEF3E2;box-shadow:inset -4px 0 0 #B45309}
 .prow2.next .pinfo span{color:#475569}
 .pst{flex:0 0 auto;min-width:76px;height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;font:600 var(--fs-sm)/1 'Cairo',sans-serif;transition:.15s;box-shadow:0 1px 2px rgba(120,90,40,.18)}
@@ -807,7 +809,7 @@ html,body{overscroll-behavior:none}
   function clock(ms) {
     if (!ms) return 'مفيش';
     return new Intl.DateTimeFormat('ar-EG-u-nu-arab', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: TZ })
-      .format(new Date(ms)).replace(/\u200f/g, '');
+      .format(new Date(ms)).replace(/\u200f/g, '').replace(/\s+([صم])$/, '\u00A0\u2009$1');
   }
   function weekday(k) { return new Intl.DateTimeFormat('ar-EG-u-nu-arab', { weekday: 'long', timeZone: TZ }).format(parseKey(k)); }
   function weekdayShort(k) { return ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'][parseKey(k).getDay()]; }
