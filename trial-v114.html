@@ -94,7 +94,7 @@
   font-weight:400 700;font-style:normal;font-display:swap;
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
-:root{--fs-sm:15px;--fs-md:16px;--fs-lg:18px;--fs-xl:20px;--pad-card:10px;--row-h:30px;--gap:8px;}
+:root{--fs-sm:15px;--fs-md:16px;--fs-lg:18px;--fs-xl:20px;--pad-card:10px;--row-h:48px;--gap:8px;}
 :root{
   --cream:#FFFBEB; --card:#FFFFFF; --ink:#0F172A; --ink2:#1E293B; --muted:#64748B;
   --gold:#B45309; --gold2:#D97706; --gold-soft:#F6E7D2; --line:#F5EBD8;
@@ -163,10 +163,10 @@ main{flex:1 1 auto;padding:8px 12px calc(56px + env(safe-area-inset-bottom));dis
 .pending{font-size:var(--fs-sm);color:#BFB4A0;font-weight:600}
 
 /* stats row */
-.stats{display:flex;gap:8px}
-.stat{flex:1 1 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
-.stat .v{font-size:var(--fs-lg);font-weight:800;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
-.stat .l{font-size:var(--fs-sm);color:var(--muted);font-weight:600;margin-top:1px}
+.stats{display:flex;gap:6px}
+.stat{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.stat .v{font-size:var(--fs-sm);font-weight:800;color:var(--ink);line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .l{font-size:var(--fs-sm);color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap}
 .stat.good .v{color:var(--good)}
 .stat.bad .v{color:var(--bad)}
 
@@ -583,7 +583,7 @@ html,body{overscroll-behavior:none}
 .card{background:#fff;border:0;box-shadow:0 1px 2px rgba(120,90,40,.05),0 8px 22px rgba(120,90,40,.05)}
 .top{background:rgba(255,251,235,.96);border-bottom:0;padding:calc(10px + env(safe-area-inset-top, 0px)) 10px 3px;gap:6px;align-items:flex-start;min-height:calc(46px + env(safe-area-inset-top, 0px))}
 .hdr-brand{flex:1 1 auto;min-width:0;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;gap:0}
-.hdr-brand .b{font-family:'Noto Naskh Arabic','Noto Sans Arabic',serif;font-size:var(--fs-sm);font-weight:700;line-height:1.45;color:var(--ink)}
+.hdr-brand .b{font-family:'Noto Naskh Arabic','Noto Sans Arabic',serif;font-size:var(--fs-xl);font-weight:800;line-height:1.35;color:var(--ink)}
 .hdr-sub{font-size:var(--fs-sm);font-weight:600;color:var(--muted);white-space:normal;line-height:1.45;max-width:100%;direction:rtl;text-align:start}
 .hdr-sub span{display:block;white-space:nowrap}
 .hdr-brand .b{margin-bottom:2px}
@@ -622,7 +622,7 @@ html,body{overscroll-behavior:none}
 .pinfo span{font-size:var(--fs-sm);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .prow2.next{background:#FEF3E2;box-shadow:inset -4px 0 0 #B45309}
 .prow2.next .pinfo span{color:#475569}
-.pst{flex:0 0 auto;min-width:62px;height:26px;padding:0 6px;border-radius:8px;border:1.5px dashed #E9DCC3;background:#fff;color:#64748B;font:700 var(--fs-sm)/1 'Noto Sans Arabic',sans-serif;transition:.15s}
+.pst{flex:0 0 auto;min-width:76px;height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;font:800 var(--fs-sm)/1 'Noto Sans Arabic',sans-serif;transition:.15s;box-shadow:0 1px 2px rgba(120,90,40,.18)}
 .pst .ck{font-style:normal;margin-inline-start:7px;font-weight:800}
 .pst:active{transform:scale(.98)}
 .pst.on{background:#B45309;border:1.5px solid #B45309;color:#fff}
@@ -643,10 +643,10 @@ html,body{overscroll-behavior:none}
 .nextday .prow2{padding-inline:0}
 
 .statcard{display:flex;padding:7px 0}
-.scol{flex:1 1 0;text-align:center;border-inline-end:1px solid var(--line);padding:0 8px;min-width:0}
+.scol{flex:1 1 0;text-align:center;border-inline-end:1px solid var(--line);padding:0 6px;min-width:0}
 .scol:last-child{border-inline-end:0}
-.scol b{display:block;font-size:var(--fs-md);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.35}
-.scol span{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--muted);margin-top:1px}
+.scol b{display:block;font-size:var(--fs-sm);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap}
+.scol span{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--muted);margin-top:1px;white-space:nowrap}
 .dots{display:flex;gap:3px;justify-content:center;margin-top:2px}
 .dots i{width:5px;height:5px;border-radius:50%;background:#F2E4CB;display:block}
 .dots i.on{background:#D97706}
@@ -791,26 +791,30 @@ html,body{overscroll-behavior:none}
   }
 
   /* ---------- formatting ---------- */
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function arDigits(s) {
+    return String(s).replace(/[0-9]/g, function (d) { return AR_DIGITS.charAt(+d); });
+  }
   function ar(x) {
     if (x === null || x === undefined || x === '') return 'مفيش';
-    return String(x);
+    return arDigits(String(x));
   }
   function arNum(x, dec) {
     if (x === null || x === undefined || isNaN(x)) return 'مفيش';
-    return dec ? Number(x).toFixed(dec) : String(Math.round(Number(x)));
+    return arDigits(dec ? Number(x).toFixed(dec) : String(Math.round(Number(x))));
   }
   function clock(ms) {
     if (!ms) return 'مفيش';
-    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: TZ })
+    return new Intl.DateTimeFormat('ar-EG-u-nu-arab', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: TZ })
       .format(new Date(ms)).replace(/\u200f/g, '');
   }
-  function weekday(k) { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', timeZone: TZ }).format(parseKey(k)); }
+  function weekday(k) { return new Intl.DateTimeFormat('ar-EG-u-nu-arab', { weekday: 'long', timeZone: TZ }).format(parseKey(k)); }
   function weekdayShort(k) { return ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'][parseKey(k).getDay()]; }
-  function gregShort(k) { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', timeZone: TZ }).format(parseKey(k)); }
-  function gregFull(k) { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }).format(parseKey(k)); }
+  function gregShort(k) { return new Intl.DateTimeFormat('ar-EG-u-nu-arab', { day: 'numeric', month: 'long', timeZone: TZ }).format(parseKey(k)); }
+  function gregFull(k) { return new Intl.DateTimeFormat('ar-EG-u-nu-arab', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }).format(parseKey(k)); }
   function hijri(k) {
     try {
-      return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })
+      return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ })
         .format(parseKey(k)).replace(/\u200f/g, '');
     } catch (e) { return ''; }
   }
@@ -2165,14 +2169,14 @@ html,body{overscroll-behavior:none}
       '<div class="card praycard"><div class="plist">' + prayerList(k) + '</div></div>' +
       '<div class="hintline">دوس على أي صلاة وسجّل حالتها: جماعة أو في وقتها أو قضاء</div>' +
       tomorrowCard() +
-      '<div class="card statcard">' +
+      '<div class="card"><div class="card-h"><h2>الالتزام</h2><span class="sub">مقارنة بالفترة اللي فاتت</span></div><div class="statcard">' +
       '<div class="scol"><b>' + C.ar(ontimeToday) + ' من 5</b><span>في وقتها النهاردة</span><div class="dots">' + dots + '</div></div>' +
       '<div class="scol"><b>' + (p3 ? C.ar(p3.pct) + '٪' : 'مفيش تسجيل') + '</b><span>آخر 3 أيام</span></div>' +
       '<div class="scol"><b>' + (p7 ? C.ar(p7.pct) + '٪' : 'مفيش تسجيل') + '</b><span>آخر 7 أيام</span></div>' +
-      '</div>';
+      '</div></div>';
 
     html += '<div class="card">' +
-      '<div class="card-h"><h2>ورد القرآن</h2><span class="sub">' + '\u2066' + C.ar(qs.total) + ' / 604 · ' + C.ar(qs.pct) + '٪' + '\u2069' + '</span></div>' +
+      '<div class="card-h"><h2>ورد القرآن</h2><span class="sub">' + C.ar(qs.total) + ' من ' + C.ar(604) + ' · ' + C.ar(qs.pct) + '٪' + '</span></div>' +
       '<div class="barline"><span>النهارده</span><b>' + C.ar(q) + ' من ' + C.ar(goal) + ' صفحة</b></div>' +
       '<div class="bar"><i style="width:' + Math.min(100, Math.round(q * 100 / goal)) + '%"></i></div>' +
       '<div class="pills mt10">' +
@@ -4075,6 +4079,32 @@ document.addEventListener('change', function (e) {
   else boot();
 })();
 
+</script>
+<script>
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function conv(s){ return s.replace(/[0-9]/g, function(d){ return AR.charAt(+d); }); }
+  function walk(root){
+    if(!root) return;
+    var w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, list=[];
+    while(n=w.nextNode()){
+      var p=n.parentNode; if(!p) continue;
+      var t=p.nodeName;
+      if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA'||t==='INPUT'||t==='OPTION') continue;
+      if(/[0-9]/.test(n.nodeValue)) list.push(n);
+    }
+    for(var i=0;i<list.length;i++) list[i].nodeValue=conv(list[i].nodeValue);
+  }
+  var mo=new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){
+      var m=ms[i];
+      if(m.type==='characterData'){ if(m.target.nodeValue && /[0-9]/.test(m.target.nodeValue)) walk(m.target.parentNode); }
+      else { for(var j=0;j<m.addedNodes.length;j++){ var a=m.addedNodes[j]; if(a.nodeType===1) walk(a); else if(a.nodeType===3 && /[0-9]/.test(a.nodeValue)) a.nodeValue=conv(a.nodeValue); } }
+    }
+  });
+  function start(){ walk(document.body); try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 </script>
 </body>
 </html>
